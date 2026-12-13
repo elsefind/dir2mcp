@@ -1265,8 +1265,8 @@ func upsertDocumentWith(ctx context.Context, db dbExecutor, relPath string, doc 
 	// so a successful re-ingest after a prior error clears the stale message
 	// (caller passes "" for healthy docs, the failure-recovery message
 	// otherwise). Title intentionally uses the CASE-preserve pattern because
-	// title can be extracted *after* the first upsert; error_message has no
-	// such two-phase write, so the always-replace semantics are correct.
+	// title can be extracted after the first upsert. ReplaceTitle lets a
+	// fresh scan discard a title from an obsolete revision explicitly.
 	// Secret-policy re-evaluation mark (SPEC §7.2, spec 0.99.0). The writer's
 	// context carries the identity of the policy it screened this document with
 	// (model.WithSecretPolicyIdentity). The statement compares it with the
@@ -1311,7 +1311,7 @@ func upsertDocumentWith(ctx context.Context, db dbExecutor, relPath string, doc 
 		   status=excluded.status,
 		   deleted=excluded.deleted,
 		   title=CASE WHEN excluded.status = 'secret_excluded' THEN ''
-		              WHEN excluded.title <> '' THEN excluded.title ELSE documents.title END,
+		              WHEN @replace_title OR excluded.title <> '' THEN excluded.title ELSE documents.title END,
 		   error_message=excluded.error_message,
 		   skip_reason=excluded.skip_reason,
 		   secret_reeval_pending=CASE
@@ -1331,6 +1331,7 @@ func upsertDocumentWith(ctx context.Context, db dbExecutor, relPath string, doc 
 		sql.Named("status", normalizeStatus(doc.Status)),
 		sql.Named("deleted", boolToInt(doc.Deleted)),
 		sql.Named("title", strings.TrimSpace(doc.Title)),
+		sql.Named("replace_title", doc.ReplaceTitle),
 		sql.Named("error_message", sanitizeDocErrorMessage(doc.ErrorMessage)),
 		sql.Named("skip_reason", strings.TrimSpace(doc.SkipReason)),
 	)
