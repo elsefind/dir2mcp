@@ -116,9 +116,11 @@ const (
 const (
 	DefaultCaptionsImageHeight = 720
 	DefaultCaptionsMaxImages   = 1
-	// MinCaptionsImageHeight and MaxCaptionsMaxImages bound the keys.
-	MinCaptionsImageHeight = 64
-	MaxCaptionsMaxImages   = 8
+	// MinCaptionsImageHeight, MaxCaptionsMaxImages and
+	// MinCaptionsMaxOutputTokens bound the keys.
+	MinCaptionsImageHeight     = 64
+	MaxCaptionsMaxImages       = 8
+	MinCaptionsMaxOutputTokens = 64
 )
 
 // Shot on-screen text defaults (SPEC §8.12.1). On-screen text is off by
@@ -952,6 +954,12 @@ type Config struct {
 	CaptionsPrompt      *string
 	CaptionsImageHeight int // the height of each keyframe image sent
 	CaptionsMaxImages   int // the largest number of images in one request
+	// CaptionsMaxOutputTokens is the cap of the answer of one request (SPEC
+	// §8.11.1, §8.11.3). It is nil when the key is unset: each request is
+	// then the request of earlier versions (4096 tokens, or no cap for kind
+	// gemini). A set value is sent for every kind. A local vision server with
+	// a small context needs it below that context.
+	CaptionsMaxOutputTokens *int
 
 	// Shot on-screen text (SPEC §8.12, `media.onscreen_text.*`). Off by
 	// default. It needs shots.
@@ -1807,6 +1815,7 @@ type fileConfig struct {
 	CaptionsPrompt                      *string
 	CaptionsImageHeight                 *int
 	CaptionsMaxImages                   *int
+	CaptionsMaxOutputTokens             *int
 	OnscreenTextEngine                  *string
 	OnscreenTextBaseURL                 *string
 	OnscreenTextIntervalS               *float64
@@ -2043,6 +2052,7 @@ type persistedConfig struct {
 	CaptionsPrompt                      *string       `yaml:"media_captions_prompt,omitempty"`
 	CaptionsImageHeight                 int           `yaml:"media_captions_image_height"`
 	CaptionsMaxImages                   int           `yaml:"media_captions_max_images"`
+	CaptionsMaxOutputTokens             *int          `yaml:"media_captions_max_output_tokens,omitempty"`
 	OnscreenTextEngine                  string        `yaml:"media_onscreen_text_engine"`
 	OnscreenTextBaseURL                 string        `yaml:"media_onscreen_text_base_url"`
 	OnscreenTextIntervalS               float64       `yaml:"media_onscreen_text_interval_s"`
@@ -2635,6 +2645,7 @@ func buildPersistedConfig(cfg *Config) persistedConfig {
 		CaptionsPrompt:                      copyStringPtr(cfg.CaptionsPrompt),
 		CaptionsImageHeight:                 cfg.CaptionsImageHeight,
 		CaptionsMaxImages:                   cfg.CaptionsMaxImages,
+		CaptionsMaxOutputTokens:             copyIntPtr(cfg.CaptionsMaxOutputTokens),
 		OnscreenTextEngine:                  cfg.OnscreenTextEngine,
 		OnscreenTextBaseURL:                 persistableShotsBaseURL(cfg.OnscreenTextBaseURL),
 		OnscreenTextIntervalS:               cfg.OnscreenTextIntervalS,
@@ -3198,6 +3209,9 @@ func applyCaptionsFileParsed(cfg *Config, fc fileConfig) {
 	}
 	setIfPresent(&cfg.CaptionsImageHeight, fc.CaptionsImageHeight)
 	setIfPresent(&cfg.CaptionsMaxImages, fc.CaptionsMaxImages)
+	if fc.CaptionsMaxOutputTokens != nil {
+		cfg.CaptionsMaxOutputTokens = copyIntPtr(fc.CaptionsMaxOutputTokens)
+	}
 	applyOnscreenTextFileParsed(cfg, fc)
 }
 
@@ -3234,6 +3248,15 @@ func applySynopsisFileParsed(cfg *Config, fc fileConfig) {
 
 // copyStringPtr returns a new pointer to the same string, or nil.
 func copyStringPtr(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	v := *value
+	return &v
+}
+
+// copyIntPtr returns a new pointer to the same int, or nil.
+func copyIntPtr(value *int) *int {
 	if value == nil {
 		return nil
 	}
@@ -4344,6 +4367,12 @@ func handleYAMLEmptyValue(cfg *fileConfig, key string, sectionByIndent map[int]s
 // handleYAMLInlineList parses a bracketed inline list value (e.g.
 // "[a, b]") and appends its items to the list field selected by key.
 func handleYAMLInlineList(cfg *fileConfig, key, value string, lineNo int) error {
+	// A sequence is not an integer: for a key whose spec makes a value that
+	// is not an integer CONFIG_INVALID, the list is an error, never an unset
+	// key (SPEC §8.11.1).
+	if configInvalidIntKeys[key] {
+		return fmt.Errorf("line %d: CONFIG_INVALID: %s must be an integer, got the sequence %s", lineNo, key, value)
+	}
 	if !strings.HasSuffix(value, "]") {
 		return fmt.Errorf("line %d: malformed list value for %s", lineNo, key)
 	}
@@ -4658,10 +4687,11 @@ var configKeyAliases = map[string]string{
 	"media_shots_timeout_per_media_second": "media.shots.timeout_per_media_second",
 	"media_shots_max_keyframe_gap_s":       "media.shots.max_keyframe_gap_s",
 	// media.captions (SPEC §8.11.1): the snapshot writer's flat spellings.
-	"media_captions_enabled":      "media.captions.enabled",
-	"media_captions_prompt":       "media.captions.prompt",
-	"media_captions_image_height": "media.captions.image_height",
-	"media_captions_max_images":   "media.captions.max_images",
+	"media_captions_enabled":           "media.captions.enabled",
+	"media_captions_prompt":            "media.captions.prompt",
+	"media_captions_image_height":      "media.captions.image_height",
+	"media_captions_max_images":        "media.captions.max_images",
+	"media_captions_max_output_tokens": "media.captions.max_output_tokens",
 	// media.onscreen_text (SPEC §8.12.1): the snapshot writer's flat spellings.
 	"media_onscreen_text_engine":                   "media.onscreen_text.engine",
 	"media_onscreen_text_base_url":                 "media.onscreen_text.base_url",
@@ -4897,6 +4927,9 @@ var intFileScalarTargets = map[string]func(*fileConfig) **int{
 	},
 	"media.captions.image_height": func(c *fileConfig) **int { return &c.CaptionsImageHeight },
 	"media.captions.max_images":   func(c *fileConfig) **int { return &c.CaptionsMaxImages },
+	"media.captions.max_output_tokens": func(c *fileConfig) **int {
+		return &c.CaptionsMaxOutputTokens
+	},
 	"media.onscreen_text.image_height": func(c *fileConfig) **int {
 		return &c.OnscreenTextImageHeight
 	},
@@ -4919,6 +4952,9 @@ func setIntFileScalar(cfg *fileConfig, key, value string) error {
 	target := accessor(cfg)
 	parsed, err := strconv.Atoi(value)
 	if err != nil {
+		if configInvalidIntKeys[key] {
+			return fmt.Errorf("CONFIG_INVALID: %s must be an integer, got %q", key, value)
+		}
 		return fmt.Errorf("invalid integer for %s", key)
 	}
 	if nonNegativeIntKeys[key] && parsed < 0 {
@@ -4926,6 +4962,13 @@ func setIntFileScalar(cfg *fileConfig, key, value string) error {
 	}
 	*target = intPtr(parsed)
 	return nil
+}
+
+// configInvalidIntKeys lists canonical integer config keys whose spec makes a
+// value that is not an integer CONFIG_INVALID, naming the key (SPEC §8.11.1
+// for media.captions.max_output_tokens).
+var configInvalidIntKeys = map[string]bool{
+	"media.captions.max_output_tokens": true,
 }
 
 // nonNegativeIntKeys lists canonical integer config keys whose value must not
@@ -5662,6 +5705,11 @@ func marshalConfigYAML(cfg persistedConfig) ([]byte, error) {
 	}
 	writeInt("media_captions_image_height", cfg.CaptionsImageHeight)
 	writeInt("media_captions_max_images", cfg.CaptionsMaxImages)
+	// An unset cap is written as no key at all, so it reads back as unset:
+	// the request of earlier versions (SPEC §8.11.3).
+	if cfg.CaptionsMaxOutputTokens != nil {
+		writeInt("media_captions_max_output_tokens", *cfg.CaptionsMaxOutputTokens)
+	}
 	writeScalar("media_onscreen_text_engine", cfg.OnscreenTextEngine)
 	writeScalar("media_onscreen_text_base_url", persistableShotsBaseURL(cfg.OnscreenTextBaseURL))
 	writeScalar("media_onscreen_text_interval_s", strconv.FormatFloat(cfg.OnscreenTextIntervalS, 'f', -1, 64))
@@ -6795,6 +6843,9 @@ func (c *Config) validateCaptions() error {
 	}
 	if c.CaptionsMaxImages < 1 || c.CaptionsMaxImages > MaxCaptionsMaxImages {
 		return fmt.Errorf("CONFIG_INVALID: media.captions.max_images must be from 1 to %d, got %d", MaxCaptionsMaxImages, c.CaptionsMaxImages)
+	}
+	if c.CaptionsMaxOutputTokens != nil && *c.CaptionsMaxOutputTokens < MinCaptionsMaxOutputTokens {
+		return fmt.Errorf("CONFIG_INVALID: media.captions.max_output_tokens must be at least %d, got %d", MinCaptionsMaxOutputTokens, *c.CaptionsMaxOutputTokens)
 	}
 	if !c.CaptionsEnabled {
 		return nil

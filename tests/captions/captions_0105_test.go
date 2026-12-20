@@ -136,14 +136,14 @@ func TestCaptions0105_ParseAnswerIsDeterministic(t *testing.T) {
 
 func TestCaptions0105_Identity(t *testing.T) {
 	p := provider.Profile{Name: "local-vl", Kind: provider.KindOpenAI, BaseURL: "http://127.0.0.1:8000/v1", VisionModel: "qwen-vl"}
-	base := captions.NewIdentity(p, captions.DefaultPrompt, 720, 1, 60)
+	base := captions.NewIdentity(p, captions.DefaultPrompt, 720, 1, 60, 0)
 	if base.Vision != provider.VisionIdentity(p) {
 		t.Fatalf("vision = %q, want the vision identity %q", base.Vision, provider.VisionIdentity(p))
 	}
 	if base.PromptSHA256 != captions.PromptSHA256(captions.DefaultPrompt) || len(base.PromptSHA256) != 64 {
 		t.Fatalf("prompt_sha256 = %q", base.PromptSHA256)
 	}
-	if again := captions.NewIdentity(p, captions.DefaultPrompt, 720, 1, 60); again.Hash() != base.Hash() || again.JSON() != base.JSON() {
+	if again := captions.NewIdentity(p, captions.DefaultPrompt, 720, 1, 60, 0); again.Hash() != base.Hash() || again.JSON() != base.JSON() {
 		t.Fatal("equal identities must give equal JSON and hash")
 	}
 	other := p
@@ -151,12 +151,12 @@ func TestCaptions0105_Identity(t *testing.T) {
 	otherURL := p
 	otherURL.BaseURL = "http://10.0.0.2:8000/v1"
 	changes := map[string]captions.Identity{
-		"model":        captions.NewIdentity(other, captions.DefaultPrompt, 720, 1, 60),
-		"base_url":     captions.NewIdentity(otherURL, captions.DefaultPrompt, 720, 1, 60),
-		"prompt":       captions.NewIdentity(p, captions.DefaultPrompt+" ", 720, 1, 60),
-		"height":       captions.NewIdentity(p, captions.DefaultPrompt, 480, 1, 60),
-		"max_images":   captions.NewIdentity(p, captions.DefaultPrompt, 720, 2, 60),
-		"keyframe_gap": captions.NewIdentity(p, captions.DefaultPrompt, 720, 1, 30),
+		"model":        captions.NewIdentity(other, captions.DefaultPrompt, 720, 1, 60, 0),
+		"base_url":     captions.NewIdentity(otherURL, captions.DefaultPrompt, 720, 1, 60, 0),
+		"prompt":       captions.NewIdentity(p, captions.DefaultPrompt+" ", 720, 1, 60, 0),
+		"height":       captions.NewIdentity(p, captions.DefaultPrompt, 480, 1, 60, 0),
+		"max_images":   captions.NewIdentity(p, captions.DefaultPrompt, 720, 2, 60, 0),
+		"keyframe_gap": captions.NewIdentity(p, captions.DefaultPrompt, 720, 1, 30, 0),
 	}
 	for name, id := range changes {
 		if id.Hash() == base.Hash() {

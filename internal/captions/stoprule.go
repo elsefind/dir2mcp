@@ -9,9 +9,9 @@ import (
 	"github.com/elsefind/dir2mcp/internal/model"
 )
 
-// BadRequestStopAfter is the number of HTTP 400 failures in a row, with no
-// success between them, that stops the caption step for the rest of the run
-// (SPEC §8.11.6).
+// BadRequestStopAfter is the number of HTTP 400 failures and cut answers in a
+// row, with no success between them, that stops the caption step for the rest
+// of the run (SPEC §8.11.6).
 const BadRequestStopAfter = 10
 
 // StopRule is the stop rule of SPEC §8.11.6 for one run: a failure
@@ -37,9 +37,11 @@ func (r *StopRule) Stopped() bool {
 //
 //   - An authentication error, or a status of 401, 403 or 404, stops the step
 //     at once: a wrong key, or a model that the endpoint does not serve.
-//   - A status of 400 stops it only after BadRequestStopAfter of them
-//     in a row. A success, or a provider error with another status, breaks
-//     the row.
+//   - A status of 400, or an answer that stopped at its output cap
+//     (model.ErrVisionAnswerCut), stops it only after BadRequestStopAfter of
+//     them in a row: a server that rejects every request, or a cap that no
+//     answer fits in. A success, or a provider error with another status,
+//     breaks the row.
 //   - A failure before the request (a frame decode, an image over the bound)
 //     or with no HTTP status (a transport error) is not a provider answer and
 //     changes nothing.
@@ -61,6 +63,12 @@ func (r *StopRule) Observe(err error) error {
 	case stopsAtOnce(pe):
 		r.stopped = true
 		return err
+	case errors.Is(err, model.ErrVisionAnswerCut):
+		r.badRequests++
+		if r.badRequests >= BadRequestStopAfter {
+			r.stopped = true
+			return fmt.Errorf("%d requests in a row failed with status 400 or a cut answer: %w", r.badRequests, err)
+		}
 	case pe.StatusCode == 0:
 		// No HTTP status: the request got no answer (a transport error) or
 		// was never sent (the adapter refused it). That is not a provider
@@ -70,7 +78,7 @@ func (r *StopRule) Observe(err error) error {
 		r.badRequests++
 		if r.badRequests >= BadRequestStopAfter {
 			r.stopped = true
-			return fmt.Errorf("%d requests in a row failed with status 400: %w", r.badRequests, err)
+			return fmt.Errorf("%d requests in a row failed with status 400 or a cut answer: %w", r.badRequests, err)
 		}
 	default:
 		r.badRequests = 0

@@ -1341,6 +1341,7 @@ media:
     # prompt: "..."               # unset = the default prompt below
     image_height: 720             # keyframe height sent; a smaller video is never scaled up
     max_images: 1                 # keyframes in one request, 1 to 8
+    # max_output_tokens: 512      # answer cap of one request, at least 64; unset = 4096 (no cap for gemini)
 ```
 
 - **One request for each shot.** The request holds the prompt and up to
@@ -1348,6 +1349,15 @@ media:
   middle keyframe is sent. A local Qwen-VL server often accepts only one image
   in a request: keep `max_images: 1` unless you configured the server to accept
   that many images of `image_height` pixels.
+- **The answer cap.** `max_output_tokens` is the largest answer of one request,
+  in tokens. Unset, a request asks for 4096 output tokens (kinds `openai` and
+  `anthropic`) or sends no cap (kind `gemini`), as earlier versions did. A set
+  value is sent for every kind, and it must be at least 64. A local vision
+  server with a small context (for example vLLM with `--max-model-len 4096`)
+  counts the cap against that context and rejects every request with 400, so
+  set the key below the context, for example to 512. A caption answer is
+  short, so a few hundred tokens are enough for the default prompt. An answer
+  that stops at the cap is cut: it is a failure of the shot, not a caption.
 - **The default prompt** asks for one JSON object:
 
   ```text
@@ -1369,10 +1379,15 @@ media:
   In the YAML file write a custom prompt on one line, in double quotes, with
   `\n` for a line break. A prompt that is set but empty is `CONFIG_INVALID`.
 - **Cost.** Each answer is stored under the caption identity: the vision
-  provider, its `base_url` and model, the prompt, `image_height`, `max_images`
-  and `media.shots.max_keyframe_gap_s`. A change to any of them requests every
-  shot of the corpus again. On a large archive that is one vision request for
-  each shot, so settle the prompt on a sample of the corpus first.
+  provider, its `base_url` and model, the prompt, `image_height`, `max_images`,
+  `media.shots.max_keyframe_gap_s`, and `max_output_tokens` when it is set
+  (4096 included). After a change to any of them, every shot that has no
+  stored answer under the new identity is requested again; on a corpus that
+  was never captioned with these values, that is every shot. On a large
+  archive that is one vision request for each shot, so settle the prompt on a
+  sample of the corpus first. An answer stored by an
+  earlier version can be one that stopped at its cap; to request every shot
+  again under the rule for cut answers, set `max_output_tokens`.
 - **Its own step.** Captions run at the end of each scan, after shot detection.
   Turning them on for an indexed corpus captions the shots of every video
   without reprocessing anything else. A stored answer is never requested again,
@@ -1383,7 +1398,7 @@ media:
   and records `CAPTIONS_FAILED` in the run manifest. The document keeps its
   status, and the next scan requests only the failed shots. An authentication
   error or a 401, 403 or 404 response stops captions for the rest of the scan.
-  So do 10 responses of 400 in a row.
+  So do 10 responses of 400 or cut answers in a row.
 - **Changed media.** When a video's content changes, its captions are retired,
   also while captions are off. Search never returns a caption of content that
   is gone.

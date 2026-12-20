@@ -36,15 +36,21 @@ type fakeVision struct {
 	calls   int
 	prompts []string
 	images  []int
+	caps    []int
 	answer  func(call int, images []model.Image) (string, error)
 }
 
-func (f *fakeVision) GenerateWithImages(_ context.Context, prompt string, images []model.Image) (string, error) {
+func (f *fakeVision) GenerateWithImages(ctx context.Context, prompt string, images []model.Image) (string, error) {
+	return f.GenerateWithImagesMaxTokens(ctx, prompt, images, 0)
+}
+
+func (f *fakeVision) GenerateWithImagesMaxTokens(_ context.Context, prompt string, images []model.Image, maxTokens int) (string, error) {
 	f.mu.Lock()
 	f.calls++
 	call := f.calls
 	f.prompts = append(f.prompts, prompt)
 	f.images = append(f.images, len(images))
+	f.caps = append(f.caps, maxTokens)
 	answer := f.answer
 	f.mu.Unlock()
 	if answer == nil {
@@ -201,7 +207,7 @@ func (r *captionsRig) storedAnswers(t *testing.T, prompt string, contentHash str
 
 func (r *captionsRig) storedAnswersOf(t *testing.T, docID int64, prompt string, contentHash string) []store.ShotCaption {
 	t.Helper()
-	id := captions.NewIdentity(captionsProfile, prompt, config.DefaultCaptionsImageHeight, 1, config.DefaultShotsMaxKeyframeGapS)
+	id := captions.NewIdentity(captionsProfile, prompt, config.DefaultCaptionsImageHeight, 1, config.DefaultShotsMaxKeyframeGapS, 0)
 	got, err := r.st.ShotCaptions(context.Background(), docID, contentHash, id.Hash())
 	if err != nil {
 		t.Fatalf("ShotCaptions: %v", err)
