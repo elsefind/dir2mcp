@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/promptrules"
-	"github.com/dirstral/dir2mcp/internal/setupwizard"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/promptrules"
+	"github.com/elsefind/dir2mcp/internal/setupwizard"
 )
 
 func TestApplyCorpusProfile_Legal(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 func skipSnapshot() corpusSnapshot {

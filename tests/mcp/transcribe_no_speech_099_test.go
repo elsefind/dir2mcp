@@ -10,10 +10,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/mcp"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // SPEC 0.99.0 §8.6.13: dir2mcp_transcribe follows the no-speech guard. With

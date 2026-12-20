@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/internal/statefs"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // #719: `support-bundle --output <path>` documents an owner-only 0600 archive,

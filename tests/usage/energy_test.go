@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 // TestEnergyTable_KnownModelWh verifies the Wh estimate for a known model.

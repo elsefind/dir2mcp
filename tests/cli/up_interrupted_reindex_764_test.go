@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // Issue #764: #727/#761 taught `reindex` to finish the rollback a crashed run

@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // Cap wiring and the sentinel (dir2mcp #682).

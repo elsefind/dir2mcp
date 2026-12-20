@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // TestSearchWithAxis_AutoRoutesCodeQueryToCode covers the SPEC §15.2 requirement

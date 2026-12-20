@@ -16,9 +16,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // Store is the read surface a renderer needs: the transcript representations of

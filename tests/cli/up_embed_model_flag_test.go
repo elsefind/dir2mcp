@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // The legacy model-override flags (--embed-model-text/-code,

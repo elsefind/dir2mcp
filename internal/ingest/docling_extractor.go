@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/ingest/docling"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/ingest/docling"
 )
 
 // defaultDoclingCommand requests structured JSON (DoclingDocument) so the

@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 func mustWrite(t *testing.T, path string, data []byte) {

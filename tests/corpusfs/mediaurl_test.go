@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // TestS3FS_MediaURL_PresignsKeyedByPrefix verifies the MediaURLProvider

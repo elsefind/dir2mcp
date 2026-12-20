@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // TestAlignBilingualWithinTolerance pins that a secondary cue whose start is

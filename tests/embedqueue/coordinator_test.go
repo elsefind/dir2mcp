@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // fakePendingSource hands out pending tasks once, then reports empty — modeling

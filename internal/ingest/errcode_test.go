@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // TestManifestErrorCode pins the §14.4 classification: translation, OCR, and

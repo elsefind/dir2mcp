@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/mistral"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/mistral"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // newRealStore returns an initialized on-disk SQLiteStore (it persists documents

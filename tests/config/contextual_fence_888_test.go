@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
 )
 
 // Issue #888: the contextual-retrieval prompt sent the document and the chunk

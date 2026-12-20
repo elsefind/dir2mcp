@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dirstral/dir2mcp/internal/faces"
+	"github.com/elsefind/dir2mcp/internal/faces"
 )
 
 // FacesRow is the stored state of the faces of one video (SPEC §5.11,

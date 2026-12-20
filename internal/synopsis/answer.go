@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 // Person is one person of a record. Role is "" when absent. Main is nil when

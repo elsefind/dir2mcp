@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/pdfutil"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/pdfutil"
 	"github.com/pdfcpu/pdfcpu/pkg/api"
 	pdfmodel "github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 )

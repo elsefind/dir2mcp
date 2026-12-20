@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/netutil"
+	"github.com/elsefind/dir2mcp/internal/netutil"
 	sdkhttp "github.com/x402-foundation/x402/go/http"
 )
 

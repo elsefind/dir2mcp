@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // Regression guard for #624: the snapshot writer emits the underscore spellings

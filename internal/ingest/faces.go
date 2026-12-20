@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/faces"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/shots"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/faces"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // manifestErrFacesFailed (SPEC §14.4) records a failed face detection

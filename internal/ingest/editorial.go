@@ -12,13 +12,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
-	"github.com/dirstral/dir2mcp/internal/avutil"
-	"github.com/dirstral/dir2mcp/internal/editorial"
-	"github.com/dirstral/dir2mcp/internal/langdetect"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/langdetect"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // External editorial annotation import, apply side (SPEC §7.11).

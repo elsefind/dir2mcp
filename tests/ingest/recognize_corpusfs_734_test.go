@@ -11,11 +11,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // localizingRemoteFS is a stub object-store CorpusFS shaped like S3FS for the

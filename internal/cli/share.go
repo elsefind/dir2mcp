@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/dirstral/dir2mcp/internal/shares"
+	"github.com/elsefind/dir2mcp/internal/shares"
 )
 
 // Operator commands only. Neither credentials nor counters are MCP resources.

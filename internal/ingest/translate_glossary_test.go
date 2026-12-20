@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 const glossaryGuidanceMarker = "Prefer these renderings for the terms below"

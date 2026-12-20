@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // runDown stops the dir2mcp daemon registered for the current state

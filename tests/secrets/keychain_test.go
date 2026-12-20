@@ -5,7 +5,7 @@ import (
 
 	keyring "github.com/zalando/go-keyring"
 
-	"github.com/dirstral/dir2mcp/internal/secrets"
+	"github.com/elsefind/dir2mcp/internal/secrets"
 )
 
 func TestSetGetDelete(t *testing.T) {

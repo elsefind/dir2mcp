@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestRetrievalMinScore_DefaultEnabled pins SPEC §9.4.3 (issue #403 F4): the

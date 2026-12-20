@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/faces"
-	"github.com/dirstral/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/faces"
+	"github.com/elsefind/dir2mcp/internal/shots"
 )
 
 // Spec 0.109.0 (SPEC §8.14.3 to §8.14.6): the pure rules of face detection.

@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // ExtractorDecision captures which document extractor will be used and

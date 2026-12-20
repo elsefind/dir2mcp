@@ -12,7 +12,7 @@ import (
 
 	sqlite "modernc.org/sqlite"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
 )
 
 // holdSharedLock opens a second handle on path and keeps a read transaction

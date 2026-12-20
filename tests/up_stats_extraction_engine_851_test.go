@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/protocol"
 )
 
 // A live `up` daemon must report the extraction engine it really wired through

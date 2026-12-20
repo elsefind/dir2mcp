@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/faces"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/faces"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // SPEC §5.11 and §8.14.6 (spec 0.109.0): media_faces holds one stored

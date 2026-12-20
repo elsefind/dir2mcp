@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/protocol"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // decodeCLIErrorCode extracts the machine-readable `code` from a JSON CLI error

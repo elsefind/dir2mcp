@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Moment grouping for the answer path (issue #784).

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // SPEC §8.6.13 reconcile pass (spec 0.88.0 and 0.89.0, dir2mcp #1143). A

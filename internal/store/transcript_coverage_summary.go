@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // transcriptCoverageMeta is the part of a transcript representation's meta_json

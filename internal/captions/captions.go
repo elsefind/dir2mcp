@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // DefaultPrompt is the prompt of SPEC §8.11.3. It is domain-neutral and names

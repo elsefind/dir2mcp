@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/statefs"
 )
 
 // This file implements SPEC §8.2.4 (dir2mcp #1059, #1060) under the default

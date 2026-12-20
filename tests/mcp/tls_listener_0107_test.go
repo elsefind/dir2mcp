@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/mcp"
 )
 
 // Spec 0.107.0 (bs-009 "TLS", SPEC §17): the daemon's TLS listener accepts

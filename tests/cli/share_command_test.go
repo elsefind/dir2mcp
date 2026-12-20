@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/cli"
 )
 
 func TestShareOperatorCommands(t *testing.T) {

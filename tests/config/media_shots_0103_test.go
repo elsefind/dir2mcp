@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // SPEC §8.10.1 (spec 0.103.0): the media.shots keys, their defaults and their

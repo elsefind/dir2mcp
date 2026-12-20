@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Test seams for the SPEC §8.2.4 route-fallback retry (dir2mcp #1122), for the

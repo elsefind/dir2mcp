@@ -3,7 +3,7 @@ package retrieval
 import (
 	"context"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Optional index and catalog capabilities (#1213). The vector DB does not

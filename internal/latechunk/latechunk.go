@@ -29,7 +29,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // FallbackReason explains why the late-chunking path did not run for a given

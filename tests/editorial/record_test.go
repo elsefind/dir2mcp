@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 // The record shape of SPEC §7.11.2 and the validation rules of §7.11.1. All

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // videoDocStore is a minimal model.Store that reports a stored doc_type per

@@ -7,9 +7,9 @@ import (
 
 	keyring "github.com/zalando/go-keyring"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/secrets"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/secrets"
 )
 
 // chdir switches to dir for the duration of the test.

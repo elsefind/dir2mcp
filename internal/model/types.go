@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 type Document struct {

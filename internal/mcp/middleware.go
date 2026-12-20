@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/dirstral/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/protocol"
 )
 
 type middleware func(http.Handler) http.Handler

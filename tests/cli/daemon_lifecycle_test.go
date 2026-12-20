@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // TestDaemonLifecycle_UpForksThenDownStops drives the full fork → poll →

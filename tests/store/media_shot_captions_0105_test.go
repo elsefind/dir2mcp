@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // SPEC §5.8 (spec 0.105.0): media_shot_captions holds the stored answers of

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // TaskFetcher loads the authoritative chunk task for a leased job from the shared

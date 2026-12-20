@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/index/diskindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/index/diskindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Issue #429: the on-disk backend's Search now scores with a bounded top-k heap

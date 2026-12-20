@@ -28,7 +28,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 
 	_ "modernc.org/sqlite" // pure-Go sqlite driver (shared with internal/store).
 )

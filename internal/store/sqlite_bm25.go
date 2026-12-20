@@ -7,7 +7,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // SearchBM25 implements model.LexicalSearcher. It runs an FTS5 MATCH query

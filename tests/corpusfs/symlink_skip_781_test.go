@@ -8,7 +8,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // #781: with the default ingest.follow_symlinks=false the LocalFS walker

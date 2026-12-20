@@ -808,7 +808,7 @@ vs. flat `page` spans). Suggested phases:
    before indexing. With a `disabled` extractor, each PDF or image is recorded
    as skipped (or as an error under `strict`) and named in the Coverage report;
    its text is not indexed.
-2. **Pilot docling on one host.** Either `brew install dirstral/tap/dir2mcp-full`
+2. **Pilot docling on one host.** Either `brew install elsefind/tap/dir2mcp-full`
    (bundled, version-locked runtime) **or** install your own `docling` on
    `PATH`. Leave `extractor: auto`: docling is now preferred automatically and
    the banner should read `OCR: docling (...)`. Re-index a sample and spot-check
@@ -1920,7 +1920,7 @@ model:
 - `augment`/`replace` require `provider: gemini` with `text_model` and `code_model` both `gemini-embedding-2` (validated at startup; otherwise `CONFIG_INVALID`), and the mode is reindex-bound (§8.1.4). `off` (default) is fully behavior-preserving. The mode is **YAML-only** (`model.embed.multimodal`); there is no environment-variable override, since it is a deploy-time, reindex-bound choice.
 - **Retrieval & citations.** Media hits surface in `search`/`ask` results with their `modality` and `media_ref`. To avoid double-counting, a coarse page-image candidate is dropped when a text/region candidate survives for the same `(rel_path, page)`. `ask` grounds on available text (an `augment` hit's OCR/transcript); a `replace`-mode media-only hit is cited without quoted context. `open_file` on a media-only chunk returns the non-retryable `MEDIA_NO_TEXT` (never raw bytes), distinct from the retryable `OCR_NOT_READY` when text is merely pending.
 
-See [Design 0003](https://github.com/dirstral/dirstral-spec/blob/main/docs/design/0003-multimodal-embeddings.md).
+See [Design 0003](https://github.com/elsefind/elsefind-spec/blob/main/docs/design/0003-multimodal-embeddings.md).
 
 ### Server identity
 

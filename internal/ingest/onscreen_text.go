@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/onscreen"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/shots"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/onscreen"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // manifestErrOnscreenTextFailed (SPEC §14.4) records a failed on-screen text

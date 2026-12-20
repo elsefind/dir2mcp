@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // TestTools_ListContainsExpectedTools verifies that tools/list returns a list

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Calibrated evidence threshold (SPEC §9.4.3, spec 0.80.0; issue #1081).

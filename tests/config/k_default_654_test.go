@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestKDefault_OutOfBoundIsRejectedAtLoad pins the SPEC §9.1 bound: rag.k_default

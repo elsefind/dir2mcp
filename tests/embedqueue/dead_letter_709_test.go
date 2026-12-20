@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // #709: the retry limit was not terminal. A job that could never succeed —

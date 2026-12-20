@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	storepkg "github.com/dirstral/dir2mcp/internal/store"
+	storepkg "github.com/elsefind/dir2mcp/internal/store"
 )
 
 const (

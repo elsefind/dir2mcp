@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 func TestWithdrawDocument1151(t *testing.T) {

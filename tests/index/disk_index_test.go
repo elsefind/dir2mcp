@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/index/diskindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/index/diskindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // compile-time assertion that the disk backend satisfies the full contract.

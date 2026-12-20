@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // BadRequestStopAfter is the number of HTTP 400 failures in a row, with no

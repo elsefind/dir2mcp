@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // Issue #1105: ingest.docling.timeout_sec (env DIR2MCP_DOCLING_TIMEOUT_SEC)

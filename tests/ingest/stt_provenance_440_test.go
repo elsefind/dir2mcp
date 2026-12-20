@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // TestSTTAuto_ResolvesVoxtralNotOpenAICompat pins issue #440 F4: with

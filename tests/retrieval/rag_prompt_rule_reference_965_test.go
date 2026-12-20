@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/promptrules"
+	"github.com/elsefind/dir2mcp/internal/promptrules"
 )
 
 // Issue #965, the retrieval half: a `${rag.*}` reference in rag.system_prompt

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/anthropic"
-	"github.com/dirstral/dir2mcp/internal/gemini"
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/anthropic"
+	"github.com/elsefind/dir2mcp/internal/gemini"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // SPEC 8.1.2 (spec 0.104.0): the vision column.

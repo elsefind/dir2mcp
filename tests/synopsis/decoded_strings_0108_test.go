@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/synopsis"
+	"github.com/elsefind/dir2mcp/internal/synopsis"
 )
 
 // jsonEscape writes r as a JSON \uXXXX escape. The backslash is byte 92, so

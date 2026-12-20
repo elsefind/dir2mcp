@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/identity"
+	"github.com/elsefind/dir2mcp/internal/identity"
 )
 
 // The corpus id (SPEC §5.5) is what scopes a corpus's jobs inside a broker that

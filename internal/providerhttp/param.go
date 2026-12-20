@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // paramRejectionPhrase matches a rejection bound DIRECTLY to the parameter that

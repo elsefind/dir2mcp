@@ -25,7 +25,7 @@ buildGoModule {
   ldflags = [
     "-s"
     "-w"
-    "-X github.com/dirstral/dir2mcp/internal/buildinfo.Version=${version}"
+    "-X github.com/elsefind/dir2mcp/internal/buildinfo.Version=${version}"
   ];
 
   # Lean build: CGO is disabled in the release matrix.
@@ -37,7 +37,7 @@ buildGoModule {
 
   meta = with lib; {
     description = "Deploy any local directory as an MCP knowledge server with indexing, retrieval, and citations (lean binary; docling-full ships via container/Homebrew).";
-    homepage = "https://github.com/dirstral/dir2mcp";
+    homepage = "https://github.com/elsefind/dir2mcp";
     license = licenses.mit;
     mainProgram = "dir2mcp";
     platforms = platforms.unix;

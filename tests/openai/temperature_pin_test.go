@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/openai"
 )
 
 // A derived representation must be reproducible: the same transcript translated

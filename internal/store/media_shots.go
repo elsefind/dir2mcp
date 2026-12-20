@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dirstral/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/shots"
 )
 
 // VideoShotState is one active video document with the state of its shot set

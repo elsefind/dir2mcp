@@ -23,7 +23,7 @@ RUN go mod download
 COPY . .
 ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -trimpath \
-    -ldflags "-s -w -X github.com/dirstral/dir2mcp/internal/buildinfo.Version=${VERSION}" \
+    -ldflags "-s -w -X github.com/elsefind/dir2mcp/internal/buildinfo.Version=${VERSION}" \
     -o /out/dir2mcp ./cmd/dir2mcp
 
 # --- runtime: alpine plus the tools the media path shells out to -------------
@@ -45,7 +45,7 @@ EXPOSE 8080
 # The MCP registry reads this annotation to verify the image belongs to the
 # server entry (docs/modelcontextprotocol-io/package-types.mdx, OCI).
 LABEL io.modelcontextprotocol.server.name="io.github.dirstral/dir2mcp" \
-      org.opencontainers.image.source="https://github.com/dirstral/dir2mcp" \
+      org.opencontainers.image.source="https://github.com/elsefind/dir2mcp" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.description="Serve any folder as an MCP knowledge server with cited answers"
 ENTRYPOINT ["docker-entrypoint.sh"]

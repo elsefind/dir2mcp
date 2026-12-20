@@ -6,7 +6,7 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // crossLingualAutoSentinel mirrors config.crossLingualAutoSentinel: the

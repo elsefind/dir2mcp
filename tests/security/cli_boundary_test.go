@@ -124,7 +124,7 @@ func assertCommandSurface(t *testing.T, commands, expected map[string]struct{}) 
 
 // TestRepoSplitBoundary_CLILegacyShimDocs pins that docs/cli.md and the usage
 // text mark ask, search, open-file and list-files as legacy compatibility shims
-// and send new client UX to dirstral-cli.
+// and send interactive users to the Elsefind CLI.
 func TestRepoSplitBoundary_CLILegacyShimDocs(t *testing.T) {
 	root := repoRoot(t)
 	cliDocPath := filepath.Join(root, "docs", "cli.md")
@@ -142,24 +142,22 @@ func TestRepoSplitBoundary_CLILegacyShimDocs(t *testing.T) {
 	cliDoc := string(cliDocRaw)
 	app := string(appRaw)
 
-	if !strings.Contains(cliDoc, "Legacy compatibility shim; prefer `dirstral-cli` for client UX") {
-		t.Fatalf("docs/cli.md must mark ask as a legacy compatibility shim to preserve repo split boundary guidance")
-	}
-	if !strings.Contains(cliDoc, "new client/orchestrator UX belongs in `dirstral-cli`") {
-		t.Fatalf("docs/cli.md must direct new client/orchestrator UX to dirstral-cli")
+	if !strings.Contains(cliDoc, "[Elsefind CLI](") || !strings.Contains(cliDoc, "Run `elsefind`") ||
+		!strings.Contains(cliDoc, "`dirstral` with existing installations") {
+		t.Fatal("docs/cli.md must link the Elsefind CLI and explain both command names")
 	}
 	for _, row := range []string{
-		"| `ask \"<question>\"` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |",
-		"| `search \"<query>\"` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |",
-		"| `open-file <rel-path>` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |",
-		"| `list-files` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |",
+		"| `ask \"<question>\"` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |",
+		"| `search \"<query>\"` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |",
+		"| `open-file <rel-path>` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |",
+		"| `list-files` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |",
 	} {
 		if !strings.Contains(cliDoc, row) {
 			t.Fatalf("docs/cli.md command table must include legacy shim row: %s", row)
 		}
 	}
 	for _, cmd := range []string{"ask", "search", "open-file", "list-files"} {
-		want := "{\"" + cmd + "\", \"legacy compatibility shim; prefer dirstral-cli for client UX\"}"
+		want := "{\"" + cmd + "\", \"legacy compatibility shim. Use the Elsefind CLI for interactive work.\"}"
 		if !strings.Contains(app, want) {
 			t.Fatalf("usage text must mark %q command as legacy compatibility shim with explicit command entry", cmd)
 		}

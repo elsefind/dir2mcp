@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // SPEC §5.9 (spec 0.106.0): media_onscreen_text holds one stored response for

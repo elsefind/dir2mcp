@@ -15,9 +15,9 @@ import (
 
 	"github.com/charmbracelet/huh"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/setupwizard"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/setupwizard"
 )
 
 // The setup wizard's local route: a first run with Ollama needs no account and

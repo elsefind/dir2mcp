@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // Contextual-retrieval constants (SPEC §8.1.8/§16.2, issue #330).

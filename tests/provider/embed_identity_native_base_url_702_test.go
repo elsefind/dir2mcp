@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cohere"
-	"github.com/dirstral/dir2mcp/internal/gemini"
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/cohere"
+	"github.com/elsefind/dir2mcp/internal/gemini"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // identityBaseURL extracts the 2nd embed-identity field (the normalized

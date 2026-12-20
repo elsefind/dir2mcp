@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/jsonval"
+	"github.com/elsefind/dir2mcp/internal/jsonval"
 )
 
 // MinTextRunes is the shortest normalized line text that is kept, in Unicode

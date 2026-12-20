@@ -6,8 +6,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/latechunk"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/latechunk"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // plainEmbedder implements only model.Embedder (one pooled vector per input),

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 // SPEC §8.6.13 (spec 0.88.0, dir2mcp #1143): the low-confidence re-decode asks

@@ -1,12 +1,12 @@
-# ECOSYSTEM.md — moved to dirstral-spec
+# ECOSYSTEM in the Elsefind specification
 
 This document is **no longer maintained in this repository**. The canonical,
-version-controlled copy lives in the [`dirstral-spec`](https://github.com/dirstral/dirstral-spec)
+version-controlled copy lives in the [`elsefind-spec`](https://github.com/elsefind/elsefind-spec)
 repository and is vendored here as a **pinned git submodule** so there is a
 single source of truth and this copy can no longer drift.
 
 - In-tree (pinned submodule): [`dirstral-spec/docs/ECOSYSTEM.md`](../dirstral-spec/docs/ECOSYSTEM.md)
-- Upstream: <https://github.com/dirstral/dirstral-spec/blob/main/docs/ECOSYSTEM.md>
+- Upstream: <https://github.com/elsefind/elsefind-spec/blob/main/docs/ECOSYSTEM.md>
 
 
 If the `dirstral-spec/` directory is empty, fetch the submodule:

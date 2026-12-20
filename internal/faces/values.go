@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/big"
 
-	"github.com/dirstral/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/shots"
 )
 
 // ShotValues are the per-shot values of SPEC §8.14.5 for one shot

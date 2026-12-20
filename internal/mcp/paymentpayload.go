@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/x402"
+	"github.com/elsefind/dir2mcp/internal/x402"
 )
 
 // parsedPaymentPayload carries the x402 v2 primitives the adapter enforces

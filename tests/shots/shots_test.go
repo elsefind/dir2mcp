@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/shots"
 )
 
 // SPEC §8.10 (spec 0.103.0): the cut-to-shot rule, the keyframe rule, the shot

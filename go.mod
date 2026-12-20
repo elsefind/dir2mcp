@@ -1,4 +1,4 @@
-module github.com/dirstral/dir2mcp
+module github.com/elsefind/dir2mcp
 
 go 1.26.12
 

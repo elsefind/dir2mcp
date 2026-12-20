@@ -88,7 +88,7 @@ jobs:
       # GoReleaser's nix publisher needs `nix-hash` on PATH to compute the
       # source hash for the generated flake; without Nix it skips the nix pipe
       # ("nix-hash is not available"). Install Nix before the release step so the
-      # flake is published to dirstral/nix-user-repository.
+      # flake is published to elsefind/nix-user-repository.
       - name: Install Nix
         uses: cachix/install-nix-action@08dcb3a5e62fa31e2da3d490afc4176ef55ecd72 # v30
         with:
@@ -107,7 +107,7 @@ jobs:
 
       # The container image: buildx with QEMU builds the arm64 image on the
       # amd64 runner, and the login lets GoReleaser push both images and the
-      # manifests to ghcr.io/dirstral/dir2mcp.
+      # manifests to ghcr.io/elsefind/dir2mcp.
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
@@ -131,7 +131,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
           # Required by the `nix:` publisher in .goreleaser.yaml to push the
-          # generated flake to dirstral/nix-user-repository.
+          # generated flake to elsefind/nix-user-repository.
           NIX_USER_REPOSITORY_GITHUB_TOKEN: ${{ secrets.NIX_USER_REPOSITORY_GITHUB_TOKEN }}
 
       # GoReleaser auto-bumps the lean dir2mcp.rb but cannot regenerate
@@ -163,7 +163,7 @@ jobs:
           # persists in the runner's .git/config for the life of the job.
           gh auth setup-git
           tap_dir="$RUNNER_TEMP/homebrew-tap"
-          gh repo clone dirstral/homebrew-tap "$tap_dir"
+          gh repo clone elsefind/homebrew-tap "$tap_dir"
 
           # Reuse the same identity GoReleaser uses for the lean-formula
           # commit so both updates show up under the same author.
@@ -202,7 +202,7 @@ jobs:
           # Skip pr-create when an open PR already exists for this branch.
           # gh pr list --json number returns "[]" when none match.
           existing_pr="$(gh pr list \
-            --repo dirstral/homebrew-tap \
+            --repo elsefind/homebrew-tap \
             --head "$BRANCH" \
             --state open \
             --json number \
@@ -213,7 +213,7 @@ jobs:
           fi
 
           gh pr create \
-            --repo dirstral/homebrew-tap \
+            --repo elsefind/homebrew-tap \
             --base main \
             --head "$BRANCH" \
             --title "Bump dir2mcp-full to v${VERSION}" \

@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/statefs"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // #726: dir2mcp keeps corpus-derived plaintext under StateDir (OCR output,

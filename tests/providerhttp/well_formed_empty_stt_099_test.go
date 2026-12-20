@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/providerhttp"
+	"github.com/elsefind/dir2mcp/internal/providerhttp"
 )
 
 // TestWellFormedEmptySTT pins the SPEC 0.99.0 §8.2 shape rule that tells a

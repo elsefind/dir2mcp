@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/openai"
 )
 
 // SPEC §8.1.11 (spec 0.110.0, dir2mcp #1207): a reasoning ("thinking") model

@@ -7,16 +7,16 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/anthropic"
-	"github.com/dirstral/dir2mcp/internal/cohere"
-	"github.com/dirstral/dir2mcp/internal/colbertrerank"
-	"github.com/dirstral/dir2mcp/internal/elevenlabs"
-	"github.com/dirstral/dir2mcp/internal/gemini"
-	"github.com/dirstral/dir2mcp/internal/mistral"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/omniembed"
-	"github.com/dirstral/dir2mcp/internal/openai"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/anthropic"
+	"github.com/elsefind/dir2mcp/internal/cohere"
+	"github.com/elsefind/dir2mcp/internal/colbertrerank"
+	"github.com/elsefind/dir2mcp/internal/elevenlabs"
+	"github.com/elsefind/dir2mcp/internal/gemini"
+	"github.com/elsefind/dir2mcp/internal/mistral"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/omniembed"
+	"github.com/elsefind/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 // testSecret is the fake API key that every adapter under test sends. The

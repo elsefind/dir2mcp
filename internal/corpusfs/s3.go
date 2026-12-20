@@ -16,8 +16,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 
-	"github.com/dirstral/dir2mcp/internal/relpath"
-	"github.com/dirstral/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/relpath"
+	"github.com/elsefind/dir2mcp/internal/statefs"
 )
 
 // s3API is the subset of the S3 client S3FS depends on. Interfacing it lets

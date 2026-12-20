@@ -7,8 +7,8 @@ import (
 	"io"
 	"math"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // maxSafeFileCapMB is the largest `ingest.max_file_mb` that still converts to

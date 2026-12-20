@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/promptrules"
+	"github.com/elsefind/dir2mcp/internal/promptrules"
 )
 
 // validateRAGSystemPrompt checks the `${rag.*}` rule references a custom

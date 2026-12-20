@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // TestFixturesLoadAndValidate pins that the shipped testdata corpus + query set

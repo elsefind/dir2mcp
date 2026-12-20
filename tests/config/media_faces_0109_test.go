@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // SPEC §8.14.1 (spec 0.109.0): the media.faces keys, their defaults and their
