@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // SPEC §8.11.4, §9.9, §9.10 (spec 0.105.0): a shot caption hit is eligible for

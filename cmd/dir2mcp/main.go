@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/cli"
 )
 
 func main() {

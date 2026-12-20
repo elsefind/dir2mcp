@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // rawReranker returns exactly the indices it is given, without the sanity

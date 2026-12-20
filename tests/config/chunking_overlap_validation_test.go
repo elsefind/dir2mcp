@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestChunkingOverlapMustBeLessThanMax pins the relational guard added for

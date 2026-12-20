@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
 )
 
 // docErrorStubStore is the minimal model.Store needed to drive

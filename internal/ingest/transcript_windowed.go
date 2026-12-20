@@ -10,8 +10,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // TranscriptWindow is one decoded audio window: the offset (ms from the start of

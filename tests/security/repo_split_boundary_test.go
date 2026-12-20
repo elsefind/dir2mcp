@@ -59,9 +59,9 @@ func TestRepoSplitBoundary_NoDirstralCLIImports(t *testing.T) {
 		if readErr != nil {
 			return readErr
 		}
-		text := string(raw)
+		text := strings.ToLower(string(raw))
 		if strings.Contains(text, "github.com/dirstral/dirstral-cli") ||
-			strings.Contains(text, "github.com/Dirstral/dirstral-cli") {
+			strings.Contains(text, "github.com/elsefind/elsefind-cli") {
 			forbiddenHits = append(forbiddenHits, rel)
 		}
 		return nil
@@ -70,6 +70,6 @@ func TestRepoSplitBoundary_NoDirstralCLIImports(t *testing.T) {
 		t.Fatalf("walk repository: %v", walkErr)
 	}
 	if len(forbiddenHits) > 0 {
-		t.Fatalf("found forbidden dirstral-cli imports in dir2mcp repo: %v", forbiddenHits)
+		t.Fatalf("found forbidden client imports in dir2mcp repo: %v", forbiddenHits)
 	}
 }

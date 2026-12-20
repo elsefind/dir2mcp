@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/mcp"
-	"github.com/dirstral/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
 )
 
 // Issue #888: three paths sent corpus text to a model as plain prompt, with no

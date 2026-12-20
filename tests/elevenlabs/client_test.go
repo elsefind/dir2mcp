@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/elevenlabs"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/elevenlabs"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 type elevenLabsRoundTripFunc func(*http.Request) (*http.Response, error)

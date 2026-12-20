@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/relpath"
+	"github.com/elsefind/dir2mcp/internal/relpath"
 )
 
 // #735: S3FS.Walk accepted object keys whose prefix-relative name was absolute

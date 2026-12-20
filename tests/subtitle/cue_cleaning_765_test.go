@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // Issue #765 split the drop_urls verdict and the collapse_repeats run counter out

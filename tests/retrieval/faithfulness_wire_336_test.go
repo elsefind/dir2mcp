@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // SPEC §9.4.4 (spec 0.57.0): the answer-level verdict on the wire.

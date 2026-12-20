@@ -3,9 +3,9 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/openai"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
 )
 
 // SPEC §8.1.11 (spec 0.110.0, dir2mcp #1207): a kind openai profile carries

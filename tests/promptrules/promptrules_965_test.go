@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/promptrules"
+	"github.com/elsefind/dir2mcp/internal/promptrules"
 )
 
 // Issue #965, the unit level. tests/config and tests/retrieval pin what an

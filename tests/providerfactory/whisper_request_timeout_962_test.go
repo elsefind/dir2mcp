@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 // whisperClient builds the whisper transcriber for a profile.

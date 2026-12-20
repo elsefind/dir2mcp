@@ -6,10 +6,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // SPEC §7.2 (0.73.0): the default security.path_excludes lists the server's own

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // Issue #1081, SPEC §9.4.3 (spec 0.80.0): the cosine evidence threshold is

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/secrets"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/secrets"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // The `egress` doctor check makes an ABSOLUTE claim: "no third-party egress".

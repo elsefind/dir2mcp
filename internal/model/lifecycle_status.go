@@ -3,7 +3,7 @@ package model
 import (
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/lifecycle"
+	"github.com/elsefind/dir2mcp/internal/lifecycle"
 )
 
 // DocumentStatus is the value of documents.status. Document.Status stays a

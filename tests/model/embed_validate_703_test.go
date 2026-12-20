@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // TestValidateEmbedVectors pins the shared provider-output boundary check

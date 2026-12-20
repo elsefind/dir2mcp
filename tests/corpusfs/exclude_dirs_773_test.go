@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // Issue #773 / SPEC §7.1: `ingest.exclude_dirs` lets an operator replace the

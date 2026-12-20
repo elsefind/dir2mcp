@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/model"
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
 )

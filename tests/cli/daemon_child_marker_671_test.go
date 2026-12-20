@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // daemonChildEnvName is the marker the daemon parent sets on the child it

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/protocol"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // decodeRegion round-trips the extra_json a region span flattens to so a test

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // newAdaptiveService builds a retrieval service whose index records the k it is

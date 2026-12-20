@@ -3,7 +3,7 @@ package retrieval
 import (
 	"fmt"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Insufficient-evidence guard (SPEC §9.4.3).

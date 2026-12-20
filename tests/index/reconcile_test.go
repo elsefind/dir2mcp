@@ -6,8 +6,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // fakeEmbeddedSource records the embedded chunks per kind and the labels

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/jsonval"
+	"github.com/elsefind/dir2mcp/internal/jsonval"
 )
 
 // Face is one face of a frame in the normalized form (SPEC §8.14.4). Box is

@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // SPEC §8.6.4 (spec 0.111.0, #1211): a sidecar transcript lasts only as long as

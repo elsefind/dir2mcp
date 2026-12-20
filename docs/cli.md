@@ -7,10 +7,10 @@
 | `up` | Start the MCP server and begin indexing (daemonizes by default) |
 | `down` | Stop the dir2mcp server running in this directory |
 | `status` | Show corpus and indexing state. The counters (`reps`, `chunks`, `embedded`, `pending`, `errors`) are read from the metadata store on every call, so they are corpus-wide and match what the `dir2mcp_stats` MCP tool reports for the same state dir. If the store cannot be read, `status` reports the daemon's last cached counters instead and says so on stderr (`reporting cached counters`); `source` in `--json` is `computed` for a fresh read and `corpus_json` for the cache |
-| `ask "<question>"` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |
-| `search "<query>"` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |
-| `open-file <rel-path>` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |
-| `list-files` | Legacy compatibility shim; prefer `dirstral-cli` for client UX |
+| `ask "<question>"` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |
+| `search "<query>"` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |
+| `open-file <rel-path>` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |
+| `list-files` | Legacy compatibility shim. Use the Elsefind CLI for interactive work. |
 | `reindex` | Force full re-ingestion. `--embeddings-only` instead retries just the chunks that failed to embed (see [Recovering from a failed embed run](#recovering-from-a-failed-embed-run)). `--redecode-language-windows` decodes again only the transcript windows stored in another language than the recording's, and only after a short probe of the window, with no language hint, reports the recording's language (see `media.stt.redecode_below` in [configuration](configuration.md)) |
 | `embed-worker` | Run a standalone distributed embed worker (no MCP serving; requires a Tier-C store + broker) |
 | `export` | Render a transcript as VTT/SRT/TTML subtitles (`export --format vtt\|srt\|ttml <path>`) |
@@ -30,7 +30,10 @@
 | `version` | Print version |
 
 Running `dir2mcp` with no arguments, or any command with `--help` (or `-h`), prints usage to stdout and exits 0.
-`ask`, `search`, `open-file`, and `list-files` are legacy compatibility shims; new client/orchestrator UX belongs in `dirstral-cli`.
+`ask`, `search`, `open-file`, and `list-files` remain available for existing scripts.
+The [Elsefind CLI](https://github.com/elsefind/elsefind-cli) provides interactive
+chat and federated search. Run `elsefind` with the new client or keep using
+`dirstral` with existing installations.
 
 ### Connect an MCP client
 

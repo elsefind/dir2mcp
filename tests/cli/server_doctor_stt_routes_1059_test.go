@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // SPEC §8.2.4 (dir2mcp #1059): `dir2mcp doctor` reports the resolved STT

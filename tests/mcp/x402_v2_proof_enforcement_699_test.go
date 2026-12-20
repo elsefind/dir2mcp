@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/mcp"
 )
 
 // #699: the adapter parsed the x402 v2 primitives as optional best effort. An

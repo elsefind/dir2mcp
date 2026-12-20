@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 // The staged-import poller of a running daemon (SPEC §7.11.1): it applies an

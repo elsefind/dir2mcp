@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/captions"
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/captions"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // Spec 0.105.0 (SPEC §8.11.3, §8.11.5): the pure rules of shot captions. The

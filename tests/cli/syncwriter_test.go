@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/cli"
 )
 
 // TestSyncWriterSerializesConcurrentWrites is the focused regression guard for

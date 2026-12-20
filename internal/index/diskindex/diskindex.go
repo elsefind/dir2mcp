@@ -52,9 +52,9 @@ import (
 
 	"golang.org/x/exp/mmap"
 
-	"github.com/dirstral/dir2mcp/internal/index/topk"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/index/topk"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/statefs"
 )
 
 const (

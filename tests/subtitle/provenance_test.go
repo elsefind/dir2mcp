@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // TestProvenance_VTTRoundTrip pins SPEC §8.6.14 provenance for WebVTT: a stamped

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
-	"github.com/dirstral/dir2mcp/internal/identity"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/internal/identity"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // testCorpus is a REAL corpus: its own SQLite metadata store, its own chunk ids

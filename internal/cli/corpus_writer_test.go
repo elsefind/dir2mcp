@@ -20,8 +20,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 type mutableCorpusStore struct {

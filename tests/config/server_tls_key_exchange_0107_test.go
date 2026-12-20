@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // Spec 0.107.0 (bs-009 "TLS", SPEC §16.2, bs-011): server.tls.key_exchange is

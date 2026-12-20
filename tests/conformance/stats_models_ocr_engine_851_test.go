@@ -3,9 +3,9 @@ package conformance
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/mcp"
-	"github.com/dirstral/dir2mcp/internal/mistral"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/mistral"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // models.ocr must name the engine that ACTUALLY extracts (issue #851).

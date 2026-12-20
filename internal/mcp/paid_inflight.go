@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dirstral/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/protocol"
 )
 
 // Cancellation of x402-gated tool calls (issue #657).

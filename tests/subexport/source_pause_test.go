@@ -6,11 +6,11 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/internal/subexport"
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/subexport"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // SPEC §8.6.3 (0.87.0): the export path pairs a chat translation with its

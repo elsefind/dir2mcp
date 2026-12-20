@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest/docling"
+	"github.com/elsefind/dir2mcp/internal/ingest/docling"
 )
 
 // The docling DoclingDocument schema evolves across releases; the adapter is

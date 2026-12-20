@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/promptrules"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/promptrules"
 )
 
 // Issue #965: an operator who COPIES a shipped prompt rule into

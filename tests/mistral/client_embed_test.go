@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/mistral"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/mistral"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 type embedTestRequest struct {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // TestScriptGuardForeignDetection pins the wrong-script verdict for a Cyrillic

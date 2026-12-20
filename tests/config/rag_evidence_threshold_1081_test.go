@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // Issue #1081, SPEC §9.4.3 (spec 0.80.0): rag.evidence_threshold is "auto"

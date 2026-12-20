@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/protocol"
 )
 
 const inboundSecretHeader = "X-Bridge-Secret"

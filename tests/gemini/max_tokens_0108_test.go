@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // SPEC §8.13.4 (spec 0.108.0): the synopsis step sets the largest answer of

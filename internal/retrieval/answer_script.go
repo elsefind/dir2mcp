@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 // The answer-language rule (#880), the trailing reminder (#892) and the

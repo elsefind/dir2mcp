@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 func TestBM25ScopeBeforeLimit1213(t *testing.T) {

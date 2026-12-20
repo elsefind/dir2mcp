@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // SPEC §8.2.4 (spec 0.82.0, dir2mcp #1122): the doctor stt_routes check counts

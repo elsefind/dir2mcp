@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/buildinfo"
-	"github.com/dirstral/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/buildinfo"
+	"github.com/elsefind/dir2mcp/internal/cli"
 )
 
 func TestDir2MCPVersionCommand_UsesBuildVersion(t *testing.T) {

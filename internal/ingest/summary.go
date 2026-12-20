@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/promptfence"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
-	"github.com/dirstral/dir2mcp/internal/statefs"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // Document-level summary representations for hierarchical (coarse-to-fine)

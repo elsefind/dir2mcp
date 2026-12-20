@@ -22,15 +22,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/editorial"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/promptfence"
-	"github.com/dirstral/dir2mcp/internal/promptrules"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/promptrules"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 var (

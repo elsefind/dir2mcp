@@ -11,10 +11,10 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/huh"
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/secrets"
-	"github.com/dirstral/dir2mcp/internal/setupwizard"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/secrets"
+	"github.com/elsefind/dir2mcp/internal/setupwizard"
 )
 
 func (a *App) emitConfigCreatedMessage(global globalOptions, configPath string, created bool) {

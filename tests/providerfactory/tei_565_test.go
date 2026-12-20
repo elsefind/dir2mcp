@@ -3,10 +3,10 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
-	"github.com/dirstral/dir2mcp/internal/tei"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/tei"
 )
 
 // TestEmbedder_TEI pins dir2mcp#565: the self-hosted tei kind builds a

@@ -3,8 +3,8 @@ package retrieval
 import (
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // SetEditorialNameFolds sets the `annotations.name_folds` list (SPEC §7.11.4)

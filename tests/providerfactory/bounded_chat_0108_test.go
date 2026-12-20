@@ -3,9 +3,9 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
 )
 
 // TestGenerator_0108_EveryChatKindIsBounded: SPEC §8.13.4 (spec 0.108.0)

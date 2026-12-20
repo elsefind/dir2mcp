@@ -3,7 +3,7 @@ package synopsis
 import (
 	"strconv"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 // Built is the mapping of one document record (SPEC §8.13.6).

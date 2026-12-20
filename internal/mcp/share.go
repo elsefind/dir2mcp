@@ -14,9 +14,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/protocol"
-	"github.com/dirstral/dir2mcp/internal/shares"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/shares"
 )
 
 const shareSearch = "dirstral_search_share"

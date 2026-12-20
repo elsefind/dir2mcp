@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cohere"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/cohere"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // embedResp echoes one vector per input where vec[0] = first byte of the

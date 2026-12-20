@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // TestSQLiteBroker_PragmasConfigured pins F5 (issue #433): when the broker opens

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/buildinfo"
-	"github.com/dirstral/dir2mcp/internal/protocol"
-	"github.com/dirstral/dir2mcp/internal/tlspolicy"
+	"github.com/elsefind/dir2mcp/internal/buildinfo"
+	"github.com/elsefind/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/tlspolicy"
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

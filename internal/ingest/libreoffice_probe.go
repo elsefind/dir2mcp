@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // The libreoffice extraction engine (T2, spec 0.99.0) reads legacy binary Word

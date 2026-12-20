@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // Regression suite for #667, end to end through a real scan with the sqlite scan

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // This file implements the SPEC §8.2.4 rule that a route-fallback result is

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/translit"
+	"github.com/elsefind/dir2mcp/internal/translit"
 )
 
 // TestTransliterate pins the BGN/PCGN-style renderings that matter for names.

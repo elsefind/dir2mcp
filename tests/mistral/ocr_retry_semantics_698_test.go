@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/mistral"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/mistral"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // #698: OCR read MaxRetries as a TOTAL attempt count and looped below it,

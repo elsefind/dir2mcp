@@ -8,8 +8,8 @@ import (
 
 	"github.com/qdrant/go-client/qdrant"
 
-	"github.com/dirstral/dir2mcp/internal/index/qdrantindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index/qdrantindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // newStubIndexOver builds an Index over any stub client (newStubIndex only takes

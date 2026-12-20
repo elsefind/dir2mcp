@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // SPEC §8.6.3 / §16.2 (0.87.0): media.subtitles.source_pause_ms.

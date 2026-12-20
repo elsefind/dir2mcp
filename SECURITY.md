@@ -5,7 +5,7 @@
 Do not open a public issue for a security problem.
 
 Report it privately through GitHub:
-[Report a vulnerability](https://github.com/dirstral/dir2mcp/security/advisories/new).
+[Report a vulnerability](https://github.com/elsefind/dir2mcp/security/advisories/new).
 Only the maintainers can read the report.
 
 Put these items in the report:

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/providerhttp"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/providerhttp"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 // slowWhisperServer answers /v1/audio/transcriptions after delay and counts the

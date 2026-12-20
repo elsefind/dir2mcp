@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/dirstral/dir2mcp/internal/index/pgvectorindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index/pgvectorindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // execCall records one Exec invocation against the stub querier.

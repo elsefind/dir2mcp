@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 const lcIdentity = "tei|http://gpu-box:8080|m|m|0|0|off|on|off"

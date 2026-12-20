@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/shots"
 )
 
 // PersistentMinFrames is the smallest number of sample times of a video for

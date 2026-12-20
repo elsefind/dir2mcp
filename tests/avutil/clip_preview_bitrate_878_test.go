@@ -39,7 +39,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/avutil"
 )
 
 const (

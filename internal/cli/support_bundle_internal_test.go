@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestRedactBundleSecrets verifies credential material is masked before it can
@@ -170,7 +170,7 @@ func TestRedactBundleSecretsLeavesInnocuousTextIntact(t *testing.T) {
 		// An IPv6 authority has brackets but no userinfo.
 		"http://[::1]:8080/mcp",
 		// scp-style remote, not a URL.
-		"git@github.com:dirstral/dir2mcp.git",
+		"git@github.com:elsefind/dir2mcp.git",
 		// A fragment with no `name=value` pair carries no value to remove.
 		"https://host/docs#installation",
 		// Prose punctuation after a parameterless URL is not part of it and is

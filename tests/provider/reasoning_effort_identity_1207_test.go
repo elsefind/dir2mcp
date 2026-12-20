@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // SPEC §8.1.4 and §8.1.11 (spec 0.110.0, dir2mcp #1207): the reasoning effort

@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/colbertrerank"
-	"github.com/dirstral/dir2mcp/internal/gemini"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/omniembed"
-	"github.com/dirstral/dir2mcp/internal/openai"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/colbertrerank"
+	"github.com/elsefind/dir2mcp/internal/gemini"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/omniembed"
+	"github.com/elsefind/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 func prof(k provider.Kind) provider.Profile {

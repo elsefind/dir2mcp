@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 // jsonSegments is a standard OpenAI /v1/audio/transcriptions json response

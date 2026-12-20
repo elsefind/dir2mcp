@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // TestS3FSWalk_SkipsSMILBackups pins SPEC §7.1 (0.90.0) on the S3 backend: a

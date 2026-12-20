@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/anthropic"
-	"github.com/dirstral/dir2mcp/internal/cohere"
-	"github.com/dirstral/dir2mcp/internal/colbertrerank"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/whisperapi"
+	"github.com/elsefind/dir2mcp/internal/anthropic"
+	"github.com/elsefind/dir2mcp/internal/cohere"
+	"github.com/elsefind/dir2mcp/internal/colbertrerank"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/whisperapi"
 )
 
 // jsonCapBytes mirrors providerhttp.MaxJSONResponseBytes. It is repeated here

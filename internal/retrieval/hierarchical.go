@@ -4,7 +4,7 @@ import (
 	"context"
 	"sort"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Hierarchical (coarse-to-fine) retrieval — SPEC §9.7, dir2mcp #329.

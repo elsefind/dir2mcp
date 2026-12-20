@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // SPEC §8.6.10 TTML layout: media.subtitles.ttml.layout and

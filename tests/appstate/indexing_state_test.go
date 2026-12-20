@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/appstate"
 )
 
 // TestResetProgress_ZeroesRunCountersPreservesEmbedded verifies that

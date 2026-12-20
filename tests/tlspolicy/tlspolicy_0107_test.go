@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/tlspolicy"
+	"github.com/elsefind/dir2mcp/internal/tlspolicy"
 )
 
 // Spec 0.107.0 (bs-009 "TLS"): the listener policy. The handshake behaviour

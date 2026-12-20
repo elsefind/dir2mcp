@@ -14,7 +14,7 @@ WORKDIR /corpus
 VOLUME ["/corpus", "/state"]
 EXPOSE 8080
 LABEL io.modelcontextprotocol.server.name="io.github.dirstral/dir2mcp" \
-      org.opencontainers.image.source="https://github.com/dirstral/dir2mcp" \
+      org.opencontainers.image.source="https://github.com/elsefind/dir2mcp" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.description="Serve any folder as an MCP knowledge server with cited answers"
 ENTRYPOINT ["docker-entrypoint.sh"]

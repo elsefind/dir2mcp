@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // DefaultPrompt is the default prompt of SPEC §8.13.4. It is domain-neutral

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/openai"
 )
 
 // Issue #958, measured against the live API on 2026-09-11: every GPT-5-era model

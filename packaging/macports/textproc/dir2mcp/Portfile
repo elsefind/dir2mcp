@@ -3,6 +3,7 @@
 PortSystem          1.0
 PortGroup           golang 1.0
 
+# Keep the module path declared by v0.8.1 until the port moves to an Elsefind release.
 go.setup            github.com/dirstral/dir2mcp 0.8.1 v
 
 categories          textproc devel
@@ -16,7 +17,7 @@ long_description    dir2mcp turns any local directory into a Model Context \
                     extraction via docling is optional (bring-your-own, \
                     docling-serve, or Mistral OCR).
 
-homepage            https://github.com/dirstral/dir2mcp
+homepage            https://github.com/elsefind/dir2mcp
 
 checksums           ${distname}${extract.suffix} \
                         rmd160  1b7653c3ff8990ddd87ed302dec5176c19c0dedb \

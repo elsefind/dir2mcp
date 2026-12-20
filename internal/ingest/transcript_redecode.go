@@ -3,8 +3,8 @@ package ingest
 import (
 	"context"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // This file implements the §8.6.13 low-confidence re-decode (spec 0.88.0,

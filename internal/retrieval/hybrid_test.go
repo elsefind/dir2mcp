@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 func TestFuseRRF_DisjointLists(t *testing.T) {

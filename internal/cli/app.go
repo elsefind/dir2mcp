@@ -22,20 +22,20 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
-	"github.com/dirstral/dir2mcp/internal/buildinfo"
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/mcp"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/protocol"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
-	"github.com/dirstral/dir2mcp/internal/statefs"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/buildinfo"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 const (
@@ -660,10 +660,10 @@ func (a *App) printUsage() {
 		{"up", "start the MCP server and begin indexing (daemonizes by default)"},
 		{"down", "stop the dir2mcp server running in this directory"},
 		{"status", "show server health and corpus stats"},
-		{"ask", "legacy compatibility shim; prefer dirstral-cli for client UX"},
-		{"search", "legacy compatibility shim; prefer dirstral-cli for client UX"},
-		{"open-file", "legacy compatibility shim; prefer dirstral-cli for client UX"},
-		{"list-files", "legacy compatibility shim; prefer dirstral-cli for client UX"},
+		{"ask", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
+		{"search", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
+		{"open-file", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
+		{"list-files", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
 		{"reindex", "force a full re-index of all documents"},
 		{"embed-worker", "run a standalone distributed embed worker (no MCP serving; requires Tier-C store + broker)"},
 		{"export", "render a transcript as VTT/SRT/TTML subtitles (export --format vtt|srt|ttml <path>)"},

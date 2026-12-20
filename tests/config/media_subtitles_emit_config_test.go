@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestMediaSubtitlesEmit_DefaultsOff pins SPEC §8.6.14: subtitle write-back is

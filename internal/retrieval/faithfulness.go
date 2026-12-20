@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/promptfence"
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 // Runtime citation-faithfulness verification (issue #336).

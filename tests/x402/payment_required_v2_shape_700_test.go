@@ -6,7 +6,7 @@ import (
 
 	sdktypes "github.com/x402-foundation/x402/go/types"
 
-	"github.com/dirstral/dir2mcp/internal/x402"
+	"github.com/elsefind/dir2mcp/internal/x402"
 )
 
 // #700: the PAYMENT-REQUIRED header advertised `x402Version: 2` while emitting

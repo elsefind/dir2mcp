@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // recordedCmd is one supervisor invocation captured by the platform fakes.

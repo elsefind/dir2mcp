@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 func approxEqual(a, b float64) bool {

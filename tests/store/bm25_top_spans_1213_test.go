@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 func newLexicalStore(t testing.TB) *store.SQLiteStore {

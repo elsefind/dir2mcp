@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/ingest/docling"
+	"github.com/elsefind/dir2mcp/internal/ingest/docling"
 )
 
 const (

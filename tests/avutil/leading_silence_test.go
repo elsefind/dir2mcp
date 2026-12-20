@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/avutil"
 )
 
 // TestParseLeadingSilence covers the silencedetect stderr parsing that drives

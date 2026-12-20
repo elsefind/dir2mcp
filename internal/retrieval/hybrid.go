@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // rrfK is the reciprocal-rank-fusion smoothing constant. 60 is the value

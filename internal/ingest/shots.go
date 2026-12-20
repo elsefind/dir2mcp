@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/shots"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // manifestErrShotsFailed (SPEC §14.4) records a failed shot detection on the

@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/relpath"
+	"github.com/elsefind/dir2mcp/internal/relpath"
 )
 
 const archiveMemberMaxBytes = 10 * 1024 * 1024 // 10 MiB
