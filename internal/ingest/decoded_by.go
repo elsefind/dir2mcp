@@ -54,12 +54,22 @@ func (s *Service) decodedBy(coverage *TranscriptCoverage, rec *itemRoute) string
 		return s.routeDecodedBy(route)
 	}
 	if rec != nil {
-		if rec.FallbackFrom != "" && strings.TrimSpace(rec.FallbackBy) != "" {
-			return strings.TrimSpace(rec.FallbackBy)
+		if by, ok := completeIdentity(rec.FallbackBy); ok && rec.FallbackFrom != "" {
+			return by
 		}
 		return s.routeDecodedBy(rec.Route)
 	}
 	return s.routeDecodedBy(s.sttProvider)
+}
+
+// completeIdentity reports whether a "<profile>|<model>" stamp names both
+// halves. route_fallback_by is stamped from the default profile even when it
+// has no stt_model ("whisper|"), and decoded_by MUST NOT carry a model it does
+// not know.
+func completeIdentity(by string) (string, bool) {
+	by = strings.TrimSpace(by)
+	p, m, ok := strings.Cut(by, "|")
+	return by, ok && strings.TrimSpace(p) != "" && strings.TrimSpace(m) != ""
 }
 
 // soleCoverageRoute returns the route every coverage.languages entry names,

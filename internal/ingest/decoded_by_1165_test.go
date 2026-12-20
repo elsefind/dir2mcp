@@ -45,6 +45,7 @@ func TestDecodedBy_ItemScope(t *testing.T) {
 		{"no route matched: the default", nil, &itemRoute{Language: "fr", Route: "whisper"}, "whisper|large-v3"},
 		{"fallback: route_fallback_by", nil, &itemRoute{Language: "ru", Route: "whisper", FallbackFrom: "gigaam", FallbackBy: "whisper|large-v2"}, "whisper|large-v2"},
 		{"fallback with no stamp: the default", nil, &itemRoute{Language: "ru", Route: "whisper", FallbackFrom: "gigaam"}, "whisper|large-v3"},
+		{"fallback stamp with no model: not copied", nil, &itemRoute{Language: "ru", Route: "whisper", FallbackFrom: "gigaam", FallbackBy: "whisper|"}, "whisper|large-v3"},
 		{"route outside the table: no guess", nil, &itemRoute{Language: "kk", Route: "unknown"}, ""},
 		{"candidate with no model: no guess", nil, &itemRoute{Language: "uk", Route: "nomodel"}, ""},
 		{"identifier profile is not a decoder", nil, &itemRoute{Language: "ru", Route: "lid"}, ""},
@@ -88,6 +89,12 @@ func TestDecodedBy_DefaultProfileWithoutModelIsNotGuessed(t *testing.T) {
 	s := &Service{languageScope: languageScopeItem, sttProvider: "whisper"}
 	if got := s.decodedBy(nil, nil); got != "" {
 		t.Errorf("decoded_by = %q for a profile with no stt_model, want none", got)
+	}
+	// route_fallback_by is stamped "whisper|" for such a profile; it is not
+	// copied into decoded_by.
+	rec := &itemRoute{Language: "ru", Route: "whisper", FallbackFrom: "gigaam", FallbackBy: "whisper|"}
+	if got := s.decodedBy(nil, rec); got != "" {
+		t.Errorf("decoded_by = %q from a model-less route_fallback_by, want none", got)
 	}
 }
 
