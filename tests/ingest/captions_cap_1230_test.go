@@ -66,20 +66,10 @@ func TestCaptionCap1230_SetCapReachesEveryRequestAndJoinsTheIdentity(t *testing.
 
 	// A set 4096 is its own identity: every shot is requested again under the
 	// rule for cut answers, with the cap on each request.
-	r.run(t, r.service(t, capOpts(4096)))
-	if r.vis.count() != 4 {
-		t.Fatalf("vision calls = %d, want 4: a set 4096 captions every shot again", r.vis.count())
-	}
-	meta, ok := r.captionRep(t)
-	if !ok || meta["max_output_tokens"] != float64(4096) {
-		t.Fatalf("meta_json = %v (found %v), want max_output_tokens 4096", meta, ok)
-	}
+	scanAndExpect(t, r, capOpts(4096), 4, float64(4096))
 
 	// 512 is another identity: every shot is requested again, with the cap.
-	r.run(t, r.service(t, capOpts(512)))
-	if r.vis.count() != 6 {
-		t.Fatalf("vision calls = %d, want 6: a cap of 512 captions every shot again", r.vis.count())
-	}
+	scanAndExpect(t, r, capOpts(512), 6, float64(512))
 	caps := r.capsSent()
 	if caps[2] != 4096 || caps[3] != 4096 || caps[4] != 512 || caps[5] != 512 {
 		t.Fatalf("caps = %v, want 4096 then 512 on the requests of each new identity", caps)
@@ -90,22 +80,27 @@ func TestCaptionCap1230_SetCapReachesEveryRequestAndJoinsTheIdentity(t *testing.
 	if n := r.storedUnder(t, doc.ContentHash, 0); n != 2 {
 		t.Fatalf("stored answers under the earlier identity = %d, want 2 (kept, unused)", n)
 	}
-	meta, ok = r.captionRep(t)
-	if !ok || meta["max_output_tokens"] != float64(512) {
-		t.Fatalf("meta_json = %v, want max_output_tokens 512", meta)
-	}
 
-	// Unset again: the earlier answers are still keyed, so nothing is sent.
-	r.run(t, r.service(t, captionsOpts{}))
-	if r.vis.count() != 6 {
-		t.Fatalf("vision calls = %d, want 6: stored answers are reused", r.vis.count())
+	// Unset again: the earlier answers are still keyed, so nothing is sent,
+	// and the representation is rebuilt without the cap.
+	scanAndExpect(t, r, captionsOpts{}, 6, nil)
+}
+
+// scanAndExpect runs one scan with opts. It then asserts the total count of
+// vision calls, that a caption representation exists, and the value of its
+// meta_json max_output_tokens (nil: absent).
+func scanAndExpect(t *testing.T, r *captionsRig, opts captionsOpts, wantCalls int, wantCap any) {
+	t.Helper()
+	r.run(t, r.service(t, opts))
+	if r.vis.count() != wantCalls {
+		t.Fatalf("vision calls = %d, want %d", r.vis.count(), wantCalls)
 	}
-	meta, ok = r.captionRep(t)
+	meta, ok := r.captionRep(t)
 	if !ok {
-		t.Fatal("no caption representation: want it rebuilt from the stored answers")
+		t.Fatal("no caption representation: want one after the scan")
 	}
-	if meta["max_output_tokens"] != nil {
-		t.Fatalf("meta_json = %v, want the representation rebuilt without the cap", meta)
+	if meta["max_output_tokens"] != wantCap {
+		t.Fatalf("meta_json = %v, want max_output_tokens %v", meta, wantCap)
 	}
 }
 
