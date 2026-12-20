@@ -5,24 +5,26 @@ import (
 	"database/sql"
 	"encoding/json"
 	"sort"
-	"strings"
 
 	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // transcriptCoverageMeta is the part of a transcript representation's meta_json
-// this aggregate reads. Only `coverage` is decoded: a transcript meta_json also
-// carries a TOP-LEVEL duration_ms, which is the media's length and not a decode
-// result, and summing that one would report a shortfall against the wrong
-// denominator (SPEC §7.7, dirstral-spec#107 review).
+// this aggregate reads. Of the length fields only `coverage` is decoded: a
+// transcript meta_json also carries a TOP-LEVEL duration_ms, which is the
+// media's length and not a decode result, and summing that one would report a
+// shortfall against the wrong denominator (SPEC §7.7, dirstral-spec#107
+// review).
+//
+// The engine fields (decoded_by, provider, model, route, language_routes and
+// the coverage.languages routes) are what the §7.7 remediation is allowed to
+// name: the profile and model that decoded the text, read in the SPEC §8.2.4
+// reader order (model.TranscriptEngineMeta.Engines). The ENDPOINT is
+// deliberately absent: one provider may be routed to several, and which one
+// served a given window is not recorded, so a report that named an endpoint
+// would be guessing (dirstral-spec#107).
 type transcriptCoverageMeta struct {
-	Coverage *model.TranscriptCoverage `json:"coverage"`
-	// The §8.6.7 derivation identity, which is what the §7.7 remediation is
-	// allowed to name. The ENDPOINT is deliberately absent: one provider may be
-	// routed to several, and which one served a given window is not recorded, so
-	// a report that named an endpoint would be guessing (dirstral-spec#107).
-	Provider string `json:"provider"`
-	Model    string `json:"model"`
+	model.TranscriptEngineMeta
 }
 
 // PartialTranscriptCoverage aggregates the §8.6.13 coverage records that do NOT
@@ -107,9 +109,11 @@ func partialTranscriptCoverage(ctx context.Context, db *sql.DB) (model.Transcrip
 	seen := map[string]bool{}
 	err := walkPartialTranscripts(ctx, db, func(_ string, cov *model.TranscriptCoverage) {
 		out.Transcripts++
-		if id := cov.Identity; id != "" && !seen[id] {
-			seen[id] = true
-			out.Providers = append(out.Providers, id)
+		for _, id := range cov.Engines {
+			if id != "" && !seen[id] {
+				seen[id] = true
+				out.Providers = append(out.Providers, id)
+			}
 		}
 		if cov.DurationMS <= 0 {
 			// The duration probe failed (§8.6.13). Counted as a file, excluded
@@ -229,25 +233,8 @@ func walkPartialTranscripts(ctx context.Context, db *sql.DB, visit func(relPath 
 		if cov == nil || cov.WindowsAttempted <= 0 || cov.Complete() {
 			continue
 		}
-		cov.Identity = transcriptIdentity(meta)
+		cov.Engines = meta.Engines()
 		visit(relPath, cov)
 	}
 	return rows.Err()
-}
-
-// transcriptIdentity renders the recorded derivation identity for the report,
-// as "provider/model", "provider" or "" when neither is recorded. A transcript
-// from before the identity was recorded contributes nothing rather than an
-// invented name.
-func transcriptIdentity(meta transcriptCoverageMeta) string {
-	provider := strings.TrimSpace(meta.Provider)
-	modelName := strings.TrimSpace(meta.Model)
-	switch {
-	case provider != "" && modelName != "":
-		return provider + "/" + modelName
-	case provider != "":
-		return provider
-	default:
-		return modelName
-	}
 }

@@ -6546,6 +6546,8 @@ func (s *Service) transcribeAndPersistTrack(ctx context.Context, doc model.Docum
 	meta.Coverage = coverage
 	s.applyWindowLanguageMeta(&meta, coverage)
 	s.applyItemRouteMeta(&meta, route)
+	// SPEC §8.2.4 (0.115.0): the profile and model that decoded the text.
+	s.applyDecodedByMeta(&meta, coverage, route)
 	applyRedecodeMeta(&meta, coverage)
 	s.warnPartialTranscript(doc, tc, coverage)
 	metaJSON, err := json.Marshal(meta)
