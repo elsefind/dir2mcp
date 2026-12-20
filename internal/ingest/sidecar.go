@@ -210,6 +210,15 @@ type transcriptMeta struct {
 	// per range) and on a transcript the identifier gave no signal for.
 	Route             string `json:"route,omitempty"`
 	RouteFallbackFrom string `json:"route_fallback_from,omitempty"`
+	// DecodedBy is the "<profile>|<model>" of the STT profile that decoded the
+	// whole transcript (SPEC §8.2.4, spec 0.115.0, dir2mcp #1165). Provider and
+	// Model keep naming the active STT identity (§8.6.7), so under a route they
+	// do not name the model that produced the text; this field does. It is
+	// recorded on a machine STT transcript when one profile decoded all of it,
+	// with or without a route, and is absent on a sidecar, on a translation,
+	// and on a window-scoped transcript whose ranges name different profiles.
+	// It is not part of the derivation identity.
+	DecodedBy string `json:"decoded_by,omitempty"`
 	// RouteFallbackAt and RouteFallbackBy are recorded only on a transcript
 	// that holds a fallback result (SPEC §8.2.4, spec 0.82.0, dir2mcp #1122):
 	// route_fallback_from under item scope, or a coverage.languages entry with
