@@ -101,47 +101,53 @@ func (m TranscriptEngineMeta) routeEngine(route string) string {
 // "+"-joined list of "<profile>|<model>" items (§8.2.2, §8.2.3). The
 // identifier entry ("@identifier=...") names the identifier, not a decoder,
 // so it is not read.
+//
+// The rendering does not escape a model name, and it joins the derivation
+// identity, so it stays as it is. A model name that holds a "," or a "+"
+// therefore cannot be told from a separator: "ru=a|ckpt+punct|v2" is one
+// candidate with the model "ckpt+punct|v2", or two candidates. The value binds
+// a model only where it cannot be read two ways: the entry holds one
+// candidate, and the next comma-separated part starts a new entry. Otherwise
+// it binds none, and a reader names the profile alone. It never reports a
+// model cut short. A transcript that records decoded_by does not need this.
 func LanguageRoutesModel(languageRoutes, profile string) (string, bool) {
 	profile = strings.TrimSpace(profile)
 	if profile == "" {
 		return "", false
 	}
-	for _, part := range strings.Split(languageRoutes, ",") {
+	parts := strings.Split(languageRoutes, ",")
+	for i, part := range parts {
 		key, value, ok := strings.Cut(part, "=")
 		if !ok || strings.HasPrefix(strings.TrimSpace(key), "@") {
 			continue
 		}
-		if mdl, ok := routeValueModel(value, profile); ok {
-			return mdl, true
+		mdl, ok := soleCandidateModel(value, profile)
+		if !ok {
+			continue
 		}
+		if i+1 < len(parts) && !strings.Contains(parts[i+1], "=") {
+			// The next part has no key: it can be the rest of this model.
+			return "", false
+		}
+		return mdl, true
 	}
 	return "", false
 }
 
-// routeValueModel returns the model that one language_routes value (a
-// "+"-joined candidate list) binds to profile, and whether it binds one. A
+// soleCandidateModel returns the model of a candidate list that holds exactly
+// one candidate, "<profile>|<model>", for profile. A list with a "+" can hold
+// several candidates or one model with a "+" in its name, so it binds none. A
 // candidate with no model (a profile that did not resolve) binds none.
-//
-// The rendering does not escape a model name, so a model that holds a "+"
-// ("ckpt+punct") renders as two items, and the second has no "|". Such an
-// item after the matching candidate can be the rest of its model or a bare
-// candidate that did not resolve, and the value cannot tell which. The
-// candidate then binds no model, so a reader names the profile alone and never
-// reports a model cut short.
-func routeValueModel(value, profile string) (string, bool) {
-	profile = strings.TrimSpace(profile)
-	items := strings.Split(value, "+")
-	for i, cand := range items {
-		name, mdl, ok := strings.Cut(cand, "|")
-		if !ok || strings.TrimSpace(name) != profile {
-			continue
-		}
-		if i+1 < len(items) && !strings.Contains(items[i+1], "|") {
-			return "", false
-		}
-		if mdl = strings.TrimSpace(mdl); mdl != "" {
-			return mdl, true
-		}
+func soleCandidateModel(value, profile string) (string, bool) {
+	if strings.Contains(value, "+") {
+		return "", false
+	}
+	name, mdl, ok := strings.Cut(value, "|")
+	if !ok || strings.TrimSpace(name) != strings.TrimSpace(profile) {
+		return "", false
+	}
+	if mdl = strings.TrimSpace(mdl); mdl != "" {
+		return mdl, true
 	}
 	return "", false
 }
