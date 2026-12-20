@@ -65,6 +65,11 @@ func TestMediaCaptionsCap1230_ConfigInvalid(t *testing.T) {
 		{"not an integer", "media:\n  captions:\n    max_output_tokens: many\n"},
 		{"a float", "media:\n  captions:\n    max_output_tokens: 512.5\n"},
 		{"null", "media:\n  captions:\n    max_output_tokens: null\n"},
+		{"nested inline sequence", "media:\n  captions:\n    max_output_tokens: [512]\n"},
+		{"nested empty sequence", "media:\n  captions:\n    max_output_tokens: []\n"},
+		{"dotted inline sequence", "media.captions.max_output_tokens: [512]\n"},
+		{"flat empty sequence", "media_captions_max_output_tokens: []\n"},
+		{"block sequence", "media:\n  captions:\n    max_output_tokens:\n      - 512\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := captionsLoad(t, "version: 1\n"+tc.body)

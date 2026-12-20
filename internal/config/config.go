@@ -4367,6 +4367,12 @@ func handleYAMLEmptyValue(cfg *fileConfig, key string, sectionByIndent map[int]s
 // handleYAMLInlineList parses a bracketed inline list value (e.g.
 // "[a, b]") and appends its items to the list field selected by key.
 func handleYAMLInlineList(cfg *fileConfig, key, value string, lineNo int) error {
+	// A sequence is not an integer: for a key whose spec makes a value that
+	// is not an integer CONFIG_INVALID, the list is an error, never an unset
+	// key (SPEC §8.11.1).
+	if configInvalidIntKeys[key] {
+		return fmt.Errorf("line %d: CONFIG_INVALID: %s must be an integer, got the sequence %s", lineNo, key, value)
+	}
 	if !strings.HasSuffix(value, "]") {
 		return fmt.Errorf("line %d: malformed list value for %s", lineNo, key)
 	}

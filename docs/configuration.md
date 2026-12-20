@@ -1381,9 +1381,11 @@ media:
 - **Cost.** Each answer is stored under the caption identity: the vision
   provider, its `base_url` and model, the prompt, `image_height`, `max_images`,
   `media.shots.max_keyframe_gap_s`, and `max_output_tokens` when it is set
-  (4096 included). A change to any of them requests every shot of the corpus
-  again. On a large archive that is one vision request for each shot, so
-  settle the prompt on a sample of the corpus first. An answer stored by an
+  (4096 included). After a change to any of them, every shot that has no
+  stored answer under the new identity is requested again; on a corpus that
+  was never captioned with these values, that is every shot. On a large
+  archive that is one vision request for each shot, so settle the prompt on a
+  sample of the corpus first. An answer stored by an
   earlier version can be one that stopped at its cap; to request every shot
   again under the rule for cut answers, set `max_output_tokens`.
 - **Its own step.** Captions run at the end of each scan, after shot detection.
