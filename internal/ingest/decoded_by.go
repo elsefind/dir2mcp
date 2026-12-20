@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // This file records SPEC §8.2.4 decoded_by (spec 0.115.0, dir2mcp #1165): the
@@ -20,8 +21,9 @@ import (
 // on every write of the transcript from the record the decode left: the item
 // route record and the window coverage, both of which the transcript cache
 // keeps beside the text and restores on a hit. The model each profile binds
-// comes from the resolved route table, which joins the transcript cache key,
-// so a cache hit always rebuilds the value the decode had.
+// comes from the resolved profile, the same resolution that builds the route
+// table in the transcript cache key, so a cache hit always rebuilds the value
+// the decode had.
 
 // applyDecodedByMeta stamps decoded_by onto a machine STT transcript's meta. It
 // runs after applyWindowLanguageMeta and applyItemRouteMeta, on the record of
@@ -87,28 +89,27 @@ func soleCoverageRoute(entries []model.CoverageLanguage) (string, bool) {
 }
 
 // routeDecodedBy is "<profile>|<model>" for a profile that decoded text: the
-// default profile and its model, or a route candidate and the model the
-// resolved route table binds to it. It is "" when the model is not known
-// exactly (a profile with no stt_model, or a route outside the table), because
-// SPEC §8.2.4 forbids a guess.
+// default profile and its model, or a route candidate and the stt_model of the
+// profile it resolves to. The model is read from the resolved profile, never
+// parsed back out of the rendered route table, so a model name that holds a
+// separator ("+", "|", ",") is recorded whole. The profiles resolve from the
+// same configuration that built the route table, which joins the transcript
+// cache key, so a cache hit names the model the decode used. It is "" when the
+// model is not known exactly (a profile with no stt_model, or a name that does
+// not resolve to an STT profile), because SPEC §8.2.4 forbids a guess.
 func (s *Service) routeDecodedBy(profile string) string {
 	profile = strings.TrimSpace(profile)
 	if profile == "" {
 		return ""
 	}
+	mdl := ""
 	if profile == strings.TrimSpace(s.sttProvider) {
-		if m := strings.TrimSpace(s.sttModel); m != "" {
-			return profile + "|" + m
-		}
+		mdl = s.sttModel
+	} else if prof, err := s.cfg.Providers().ResolveExplicit(provider.CapSTT, profile, true); err == nil {
+		mdl = prof.STTModel
+	}
+	if mdl = strings.TrimSpace(mdl); mdl == "" {
 		return ""
 	}
-	for key, value := range s.languageRouteIDs {
-		if key == identifierRouteKey {
-			continue
-		}
-		if m, ok := model.RouteValueModel(value, profile); ok {
-			return profile + "|" + m
-		}
-	}
-	return ""
+	return profile + "|" + mdl
 }

@@ -328,6 +328,19 @@ func TestDecodedBy_WindowScope(t *testing.T) {
 		}
 		assertDecodedBy(t, "mixed", lastRepMeta(t, h.store.reps), "")
 	})
+	t.Run("a route that resolves to no profile: no guess", func(t *testing.T) {
+		t.Parallel()
+		def := &langWindowTranscriber{def: langReply{lang: "uk", conf: 0.9}}
+		h, content := newScopedHarness(t, def, scopeTotalMS)
+		h.svc.SetRouteTranscriber("uk", &langWindowTranscriber{def: langReply{lang: "uk", conf: 0.95}}, "unconfigured-uk", []string{"uk"})
+		m := runScoped(t, h, "talks/unknown.m4a", content)
+		for _, e := range m.Coverage.Languages {
+			if e.Route != "unconfigured-uk" {
+				t.Fatalf("coverage.languages = %+v, want every range on unconfigured-uk", m.Coverage.Languages)
+			}
+		}
+		assertDecodedBy(t, "unknown route", lastRepMeta(t, h.store.reps), "")
+	})
 	t.Run("a refused range does not count", func(t *testing.T) {
 		t.Parallel()
 		tr := &langWindowTranscriber{script: map[int]langReply{3: {lang: "uk", conf: 0.9}}, def: langReply{lang: "ru", conf: 0.9}}
@@ -340,4 +353,105 @@ func TestDecodedBy_WindowScope(t *testing.T) {
 		}
 		assertDecodedBy(t, "refused", lastRepMeta(t, h.store.reps), "whisper|large-v3")
 	})
+}
+
+// TestDecodedBy_IsNotPartOfTheIdentity pins §8.2.4/§8.6.7: decoded_by never
+// joins the derivation identity, so a routed transcript recorded before
+// 0.115.0 (without it), or with another value, is not stale.
+func TestDecodedBy_IsNotPartOfTheIdentity(t *testing.T) {
+	t.Parallel()
+	base := `{"source":"stt","provider":"whisper","model":"large-v3","language":"ru","language_source":"detected",` +
+		`"language_scope":"item","language_routes":"@identifier=lid|lid-model|probe=30s,ru=gigaam|gigaam-v3","route":"gigaam"`
+	without, ok := ingest.TranscriptIdentityFromMetaForTest(base + `}`)
+	if !ok {
+		t.Fatal("no identity recorded for a machine transcript")
+	}
+	for _, by := range []string{"gigaam|gigaam-v3", "whisper|large-v3", "other|model"} {
+		with, ok := ingest.TranscriptIdentityFromMetaForTest(base + `,"decoded_by":"` + by + `"}`)
+		if !ok || with != without {
+			t.Errorf("decoded_by %q changed the identity: %q, want %q", by, with, without)
+		}
+	}
+}
+
+// newYAMLRouteHarness is newItemRouteHarness over a config the test writes.
+// "{URL}" in yaml is replaced by the fake STT server's address.
+func newYAMLRouteHarness(t *testing.T, yaml string) *itemRouteHarness {
+	t.Helper()
+	stt := newRouteSTTServer(t)
+	path := filepath.Join(t.TempDir(), ".dir2mcp.yaml")
+	writeFile(t, path, strings.ReplaceAll(yaml, "{URL}", stt.srv.URL))
+	cfg, err := config.LoadFile(path)
+	if err != nil {
+		t.Fatalf("load config: %v", err)
+	}
+	cfg.StateDir = t.TempDir()
+	cfg.QualityGatesEnabled = false
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("validate config: %v", err)
+	}
+	h := &itemRouteHarness{store: &fakeIngestStore{}, logs: &syncBuffer{}, stt: stt}
+	h.svc = mustNewIngestService(t, cfg, h.store)
+	h.svc.SetLogger(log.New(h.logs, "", 0))
+	h.svc.ProbeDurationFunc = func(context.Context, string) (time.Duration, error) { return 10 * time.Second, nil }
+	h.svc.ExtractSegmentFunc = func(context.Context, string, int, int) ([]byte, error) { return []byte("slice"), nil }
+	return h
+}
+
+// routeYAML is a default profile (with defaultExtra appended), a Persian
+// route whose model is faModel, a broken Kazakh route, and the identifier.
+func routeYAML(defaultExtra, faModel string) string {
+	return "" +
+		"stt_provider: whisper\n" +
+		"providers:\n" +
+		"  whisper:\n" +
+		"    kind: whisper\n" +
+		"    base_url: {URL}\n" +
+		defaultExtra +
+		"  ckpt-fa:\n" +
+		"    kind: whisper\n" +
+		"    base_url: {URL}\n" +
+		"    stt_model: " + faModel + "\n" +
+		"  ckpt-broken:\n" +
+		"    kind: whisper\n" +
+		"    base_url: {URL}\n" +
+		"    stt_model: " + modelBroken + "\n" +
+		"  lid:\n" +
+		"    kind: whisper\n" +
+		"    base_url: {URL}\n" +
+		"    stt_model: " + modelLID + "\n" +
+		"media:\n" +
+		"  stt:\n" +
+		"    language_identifier: lid\n" +
+		"    on_route_error: default\n" +
+		"    language_providers:\n" +
+		"      fa: ckpt-fa\n" +
+		"      kk: ckpt-broken\n"
+}
+
+// TestDecodedBy_RouteModelIsRecordedWhole: the model comes from the resolved
+// profile, so a model name with a "+" is not cut at it.
+func TestDecodedBy_RouteModelIsRecordedWhole(t *testing.T) {
+	h := newYAMLRouteHarness(t, routeYAML("    stt_model: "+modelDefault+"\n", "ckpt-fa+punct"))
+	h.stt.setLID("fa", 0.93, false)
+	h.run(t, "talks/plus.m4a", []byte(strings.Repeat("p", 4000)))
+	assertDecodedBy(t, "plus model", lastRepMeta(t, h.store.reps), "ckpt-fa|ckpt-fa+punct")
+}
+
+// TestDecodedBy_NoModelNoGuess: a default profile with no stt_model leaves
+// the model to the adapter, so decoded_by is not recorded: not on a plain
+// decode, and not from the model-less route_fallback_by of a fallback.
+func TestDecodedBy_NoModelNoGuess(t *testing.T) {
+	for name, lang := range map[string]string{"default decode": "ru", "fallback": "kk"} {
+		t.Run(name, func(t *testing.T) {
+			h := newYAMLRouteHarness(t, routeYAML("", modelFA))
+			h.stt.setLID(lang, 0.9, false)
+			h.run(t, "talks/nomodel.m4a", []byte(strings.Repeat("n", 4000)))
+			m := lastRepMeta(t, h.store.reps)
+			if lang == "kk" && m.RouteFallbackBy != "whisper|" {
+				t.Fatalf("route_fallback_by = %q, want the model-less stamp whisper|", m.RouteFallbackBy)
+			}
+			assertDecodedBy(t, name, m, "")
+		})
+	}
 }

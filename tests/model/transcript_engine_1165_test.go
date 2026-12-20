@@ -86,6 +86,7 @@ func TestLanguageRoutesModel(t *testing.T) {
 		{routesWithIdentifier, "lid", "", false},
 		{"fa=first|m1+second|m2", "second", "m2", true},
 		{"fa=unresolved+second|m2", "unresolved", "", false},
+		{"fa=first|m1+second|m2", "first", "m1", true},
 		{"fa=nomodel|", "nomodel", "", false},
 		{"", "gigaam", "", false},
 	}
@@ -94,5 +95,22 @@ func TestLanguageRoutesModel(t *testing.T) {
 		if got != tc.want || ok != tc.ok {
 			t.Errorf("LanguageRoutesModel(%q, %q) = %q, %v; want %q, %v", tc.routes, tc.profile, got, ok, tc.want, tc.ok)
 		}
+	}
+}
+
+// TestLanguageRoutesModel_AModelWithAPlusIsNotCutShort: the rendering does not
+// escape a model name, so "ckpt+punct" renders as two items. The reader then
+// binds no model, and names the route alone instead of a cut model.
+func TestLanguageRoutesModel_AModelWithAPlusIsNotCutShort(t *testing.T) {
+	if got, ok := model.LanguageRoutesModel("fa=ckpt-fa|ckpt+punct", "ckpt-fa"); ok {
+		t.Errorf("bound %q from an ambiguous value, want no model", got)
+	}
+	meta := `{"source":"stt","provider":"whisper","model":"large-v3","route":"ckpt-fa","language_routes":"fa=ckpt-fa|ckpt+punct"}`
+	if got := strings.Join(enginesOf(t, meta), ","); got != "ckpt-fa" {
+		t.Errorf("engines = %q, want the route alone", got)
+	}
+	meta = `{"source":"stt","provider":"whisper","model":"large-v3","route":"ckpt-fa","decoded_by":"ckpt-fa|ckpt+punct"}`
+	if got := strings.Join(enginesOf(t, meta), ","); got != "ckpt-fa/ckpt+punct" {
+		t.Errorf("engines = %q, want decoded_by whole", got)
 	}
 }

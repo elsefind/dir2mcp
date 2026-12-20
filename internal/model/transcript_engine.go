@@ -111,22 +111,33 @@ func LanguageRoutesModel(languageRoutes, profile string) (string, bool) {
 		if !ok || strings.HasPrefix(strings.TrimSpace(key), "@") {
 			continue
 		}
-		if mdl, ok := RouteValueModel(value, profile); ok {
+		if mdl, ok := routeValueModel(value, profile); ok {
 			return mdl, true
 		}
 	}
 	return "", false
 }
 
-// RouteValueModel returns the model that one language_routes value (a
+// routeValueModel returns the model that one language_routes value (a
 // "+"-joined candidate list) binds to profile, and whether it binds one. A
 // candidate with no model (a profile that did not resolve) binds none.
-func RouteValueModel(value, profile string) (string, bool) {
+//
+// The rendering does not escape a model name, so a model that holds a "+"
+// ("ckpt+punct") renders as two items, and the second has no "|". Such an
+// item after the matching candidate can be the rest of its model or a bare
+// candidate that did not resolve, and the value cannot tell which. The
+// candidate then binds no model, so a reader names the profile alone and never
+// reports a model cut short.
+func routeValueModel(value, profile string) (string, bool) {
 	profile = strings.TrimSpace(profile)
-	for _, cand := range strings.Split(value, "+") {
+	items := strings.Split(value, "+")
+	for i, cand := range items {
 		name, mdl, ok := strings.Cut(cand, "|")
 		if !ok || strings.TrimSpace(name) != profile {
 			continue
+		}
+		if i+1 < len(items) && !strings.Contains(items[i+1], "|") {
+			return "", false
 		}
 		if mdl = strings.TrimSpace(mdl); mdl != "" {
 			return mdl, true
