@@ -121,6 +121,8 @@ type generateResponse struct {
 		Type string `json:"type"`
 		Text string `json:"text"`
 	} `json:"content"`
+	// StopReason is why the answer ended ("end_turn", "max_tokens", ...).
+	StopReason string `json:"stop_reason"`
 	// Usage carries Anthropic's token accounting for the call
 	// (usage.input_tokens / usage.output_tokens on every successful
 	// Messages API response).
@@ -167,22 +169,30 @@ func (c *Client) GenerateWithMaxTokens(ctx context.Context, prompt string, maxTo
 	if maxTokens <= 0 {
 		maxTokens = defaultMaxTokens
 	}
-	text, err := c.complete(ctx, chatModel, prompt, maxTokens)
+	out, err := c.complete(ctx, chatModel, prompt, maxTokens)
 	if err != nil {
 		return "", err
 	}
+	text := out.text
 	if text == "" {
 		return "", &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "generation response had empty content", Retryable: false, StatusCode: http.StatusOK}
 	}
 	return text, nil
 }
 
+// reply is one decoded Messages API answer.
+type reply struct {
+	// text is the trimmed text of the answer; it can be empty.
+	text string
+	// stopReason is the response's stop_reason ("end_turn", "max_tokens", ...).
+	stopReason string
+}
+
 // complete sends one user message with content (a prompt string or vision
 // blocks) to {base}/v1/messages, with the client's retries and the temperature
-// fallback. It returns the trimmed text of the answer, which can be empty: the
-// caller decides if an empty answer is an error. maxTokens is the max_tokens
-// of the request.
-func (c *Client) complete(ctx context.Context, chatModel string, content any, maxTokens int) (string, error) {
+// fallback. It returns the answer, whose text can be empty: the caller decides
+// if an empty answer is an error. maxTokens is the max_tokens of the request.
+func (c *Client) complete(ctx context.Context, chatModel string, content any, maxTokens int) (reply, error) {
 	maxRetries := c.MaxRetries
 	if maxRetries < 0 {
 		maxRetries = 0
@@ -196,31 +206,31 @@ func (c *Client) complete(ctx context.Context, chatModel string, content any, ma
 	for attempt := 0; attempt <= maxRetries; attempt++ {
 		if attempt > 0 {
 			if err := c.wait(ctx, c.backoffForAttempt(attempt-1)); err != nil {
-				return "", err
+				return reply{}, err
 			}
 		}
-		text, err := c.generateOnce(ctx, chatModel, content, maxTokens, timeout)
+		out, err := c.generateOnce(ctx, chatModel, content, maxTokens, timeout)
 		if providerhttp.RefusesParam(err, "temperature") {
 			// Decided on THIS request's error, not on the flag: a concurrent
 			// worker may have recorded the refusal while this request was in
 			// flight, and this request still carried the parameter. The retry
 			// reads the flag when it builds its body.
 			c.temperatureRefused.Record(chatModel)
-			text, err = c.generateOnce(ctx, chatModel, content, maxTokens, timeout)
+			out, err = c.generateOnce(ctx, chatModel, content, maxTokens, timeout)
 		}
 		if err == nil {
-			return text, nil
+			return out, nil
 		}
 		lastErr = err
 		var pErr *model.ProviderError
 		if errors.As(err, &pErr) && !pErr.Retryable {
-			return "", err
+			return reply{}, err
 		}
 	}
-	return "", lastErr
+	return reply{}, lastErr
 }
 
-func (c *Client) generateOnce(ctx context.Context, chatModel string, content any, maxTokens int, timeout time.Duration) (string, error) {
+func (c *Client) generateOnce(ctx context.Context, chatModel string, content any, maxTokens int, timeout time.Duration) (reply, error) {
 	req := generateRequest{
 		Model:     chatModel,
 		MaxTokens: maxTokens,
@@ -232,24 +242,24 @@ func (c *Client) generateOnce(ctx context.Context, chatModel string, content any
 	}
 	body, err := json.Marshal(req)
 	if err != nil {
-		return "", &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "failed to marshal generation request", Retryable: false, Cause: err}
+		return reply{}, &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "failed to marshal generation request", Retryable: false, Cause: err}
 	}
 	resp, err := c.doJSON(ctx, "/v1/messages", body, timeout)
 	if err != nil {
-		return "", err
+		return reply{}, err
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return "", httpError(resp)
+		return reply{}, httpError(resp)
 	}
 
 	raw, err := providerhttp.ReadLimitedJSONBody(resp, "ANTHROPIC_FAILED")
 	if err != nil {
-		return "", err
+		return reply{}, err
 	}
 	var parsed generateResponse
 	if err := json.Unmarshal(raw, &parsed); err != nil {
-		return "", &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "failed to decode generation response", Retryable: false, StatusCode: resp.StatusCode, Cause: err}
+		return reply{}, &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "failed to decode generation response", Retryable: false, StatusCode: resp.StatusCode, Cause: err}
 	}
 	if u, ok := parsed.tokenUsage(); ok {
 		usage.Report(ctx, usage.StageGenerate, u)
@@ -258,9 +268,9 @@ func (c *Client) generateOnce(ctx context.Context, chatModel string, content any
 	// malformed. Only a content array, empty or not, is an answer, so an empty
 	// vision answer stays valid.
 	if parsed.Content == nil {
-		return "", &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "malformed generation response: no content array", Retryable: false, StatusCode: resp.StatusCode}
+		return reply{}, &model.ProviderError{Code: "ANTHROPIC_FAILED", Message: "malformed generation response: no content array", Retryable: false, StatusCode: resp.StatusCode}
 	}
-	return strings.TrimSpace(contentToText(parsed)), nil
+	return reply{text: strings.TrimSpace(contentToText(parsed)), stopReason: parsed.StopReason}, nil
 }
 
 // contentToText concatenates the text parts of an Anthropic Messages

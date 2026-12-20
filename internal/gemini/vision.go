@@ -19,8 +19,15 @@ var _ model.VisionGenerator = (*Client)(nil)
 // models/{model}:generateContent surface (SPEC §8.1.10): one content with the
 // prompt as a text part, then one inline data part for each image. An image is
 // never sent by URL. An empty answer from a finished candidate is a valid
-// answer.
+// answer. The request carries no cap: the model's own limit applies.
 func (c *Client) GenerateWithImages(ctx context.Context, prompt string, images []model.Image) (string, error) {
+	return c.GenerateWithImagesMaxTokens(ctx, prompt, images, 0)
+}
+
+// GenerateWithImagesMaxTokens is GenerateWithImages with
+// generationConfig.maxOutputTokens set to maxTokens for this call (SPEC
+// §8.1.10). A maxTokens <= 0 sends no cap, as GenerateWithImages does.
+func (c *Client) GenerateWithImagesMaxTokens(ctx context.Context, prompt string, images []model.Image, maxTokens int) (string, error) {
 	if strings.TrimSpace(c.APIKey) == "" {
 		return "", &model.ProviderError{Code: "GEMINI_AUTH", Message: "missing Gemini API key", Retryable: false}
 	}
@@ -44,28 +51,41 @@ func (c *Client) GenerateWithImages(ctx context.Context, prompt string, images [
 		timeout = defaultGenerationTimeout
 	}
 	return retryAudio(ctx, c, func() (string, error) {
-		text, err := c.visionOnce(ctx, visionModel, parts, timeout)
+		text, err := c.visionOnce(ctx, visionModel, parts, maxTokens, timeout)
 		if providerhttp.RefusesParam(err, "temperature") {
 			// The same per-model fallback as Generate: decided on this
 			// request's error, and the retry reads the flag when it builds
 			// its body.
 			c.temperatureRefused.Record(visionModel)
-			text, err = c.visionOnce(ctx, visionModel, parts, timeout)
+			text, err = c.visionOnce(ctx, visionModel, parts, maxTokens, timeout)
 		}
 		return text, err
 	})
 }
 
-// visionOnce sends one vision request. It pins temperature to zero, as
+// visionRequest builds one vision request. It pins temperature to zero, as
 // Generate does, so that a repeated derivation under the same identity does
-// not sample, unless this model refused the parameter before.
-func (c *Client) visionOnce(ctx context.Context, visionModel string, parts []geminiPart, timeout time.Duration) (string, error) {
+// not sample, unless this model refused the parameter before. A maxTokens > 0
+// is sent as maxOutputTokens; otherwise the request carries no cap.
+func (c *Client) visionRequest(visionModel string, parts []geminiPart, maxTokens int) geminiGenerateRequest {
 	req := geminiGenerateRequest{Contents: []geminiContent{{Parts: parts}}}
+	var cfg geminiGenerationConfig
 	if !c.temperatureRefused.Refused(visionModel) {
 		zero := 0.0
-		req.GenerationConfig = &geminiGenerationConfig{Temperature: &zero}
+		cfg.Temperature = &zero
 	}
-	body, err := json.Marshal(req)
+	if maxTokens > 0 {
+		cfg.MaxOutputTokens = maxTokens
+	}
+	if cfg.Temperature != nil || cfg.MaxOutputTokens > 0 {
+		req.GenerationConfig = &cfg
+	}
+	return req
+}
+
+// visionOnce sends one vision request (visionRequest) and reads its answer.
+func (c *Client) visionOnce(ctx context.Context, visionModel string, parts []geminiPart, maxTokens int, timeout time.Duration) (string, error) {
+	body, err := json.Marshal(c.visionRequest(visionModel, parts, maxTokens))
 	if err != nil {
 		return "", &model.ProviderError{Code: "GEMINI_FAILED", Message: "failed to marshal vision request", Retryable: false, Cause: err}
 	}
@@ -97,6 +117,11 @@ func (c *Client) visionOnce(ctx context.Context, visionModel string, parts []gem
 	}
 	if parsed.Candidates[0].Content == nil {
 		return "", &model.ProviderError{Code: "GEMINI_FAILED", Message: "malformed vision response: the candidate has no content", Retryable: false, StatusCode: resp.StatusCode}
+	}
+	// An answer that stopped at the cap is cut, with text or without: it is
+	// not a valid answer (SPEC §8.1.10).
+	if strings.EqualFold(strings.TrimSpace(parsed.Candidates[0].FinishReason), "MAX_TOKENS") {
+		return "", model.VisionAnswerCutError("GEMINI_FAILED", maxTokens, "finishReason=MAX_TOKENS")
 	}
 	text := strings.TrimSpace(firstCandidateText(parsed.geminiGenerateResponse))
 	if text == "" && !generationFinished(parsed.Candidates[0].FinishReason) {

@@ -3,7 +3,9 @@ package model
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 )
 
@@ -19,11 +21,48 @@ type Image struct {
 // VisionGenerator is the image input capability (SPEC §8.1.10): one user turn
 // with the prompt text and the images, in that order, and no conversation
 // history. The answer is the text of the first answer. An empty answer is a
-// valid answer, not an error. A model that rejects images, an HTTP error and a
+// valid answer, not an error. An answer that stopped at its output cap is an
+// error that wraps ErrVisionAnswerCut. A model that rejects images, an HTTP error and a
 // body that does not decode are provider errors with the codes of the chat
 // path.
 type VisionGenerator interface {
+	// GenerateWithImages sends the request with the adapter's default cap:
+	// the cap of earlier versions (4096 tokens for kinds openai and
+	// anthropic, no cap for kind gemini).
 	GenerateWithImages(ctx context.Context, prompt string, images []Image) (string, error)
+	// GenerateWithImagesMaxTokens is GenerateWithImages with a per-call cap on
+	// the answer (SPEC §8.1.10): max_completion_tokens or max_tokens for kind
+	// openai, max_tokens for kind anthropic, generationConfig.maxOutputTokens
+	// for kind gemini. A maxTokens <= 0 uses the adapter's default cap, so the
+	// request is that of GenerateWithImages. The chat request keys of SPEC
+	// §8.1.11 never change a vision cap.
+	GenerateWithImagesMaxTokens(ctx context.Context, prompt string, images []Image, maxTokens int) (string, error)
+}
+
+// ErrVisionAnswerCut marks a vision answer that stopped at its output cap
+// (SPEC §8.1.10): finish_reason "length" (kind openai), stop_reason
+// "max_tokens" (kind anthropic) or finishReason "MAX_TOKENS" (kind gemini).
+// The answer is cut, so it is not a valid answer. Adapters return it as the
+// Cause of a non-retryable ProviderError, so errors.Is finds it.
+var ErrVisionAnswerCut = errors.New("the vision answer stopped at its output cap")
+
+// VisionAnswerCutError is the provider error of a cut vision answer (SPEC
+// §8.1.10). code is the adapter's failure code (the codes of the chat path).
+// capSent is the cap that the request carried; zero means that it carried
+// none, so the model's own limit cut the answer. It is not retryable: the same
+// request stops again. The message never carries the answer text.
+func VisionAnswerCutError(code string, capSent int, reason string) error {
+	limit := "the model's own output limit (the request carried no cap)"
+	if capSent > 0 {
+		limit = fmt.Sprintf("the output cap of %d tokens", capSent)
+	}
+	return &ProviderError{
+		Code:       code,
+		Message:    fmt.Sprintf("the vision answer stopped at %s (%s); a cut answer is not a valid answer", limit, reason),
+		Retryable:  false,
+		StatusCode: http.StatusOK,
+		Cause:      ErrVisionAnswerCut,
+	}
 }
 
 // The bounds of one vision request (SPEC §8.1.10). The daemon rejects a larger
