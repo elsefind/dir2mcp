@@ -115,13 +115,14 @@ func (c *Client) visionOnce(ctx context.Context, visionModel string, parts []gem
 	if len(parsed.Candidates) == 0 {
 		return "", &model.ProviderError{Code: "GEMINI_FAILED", Message: "malformed vision response: no candidate", Retryable: false, StatusCode: resp.StatusCode}
 	}
-	if parsed.Candidates[0].Content == nil {
-		return "", &model.ProviderError{Code: "GEMINI_FAILED", Message: "malformed vision response: the candidate has no content", Retryable: false, StatusCode: resp.StatusCode}
-	}
-	// An answer that stopped at the cap is cut, with text or without: it is
-	// not a valid answer (SPEC §8.1.10).
+	// An answer that stopped at the cap is cut, with text, with empty
+	// content or with no content object: it is not a valid answer (SPEC
+	// §8.1.10). Check it before the content guard, so the stop rule counts it.
 	if strings.EqualFold(strings.TrimSpace(parsed.Candidates[0].FinishReason), "MAX_TOKENS") {
 		return "", model.VisionAnswerCutError("GEMINI_FAILED", maxTokens, "finishReason=MAX_TOKENS")
+	}
+	if parsed.Candidates[0].Content == nil {
+		return "", &model.ProviderError{Code: "GEMINI_FAILED", Message: "malformed vision response: the candidate has no content", Retryable: false, StatusCode: resp.StatusCode}
 	}
 	text := strings.TrimSpace(firstCandidateText(parsed.geminiGenerateResponse))
 	if text == "" && !generationFinished(parsed.Candidates[0].FinishReason) {

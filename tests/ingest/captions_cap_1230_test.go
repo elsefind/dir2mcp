@@ -70,8 +70,9 @@ func TestCaptionCap1230_SetCapReachesEveryRequestAndJoinsTheIdentity(t *testing.
 	if r.vis.count() != 4 {
 		t.Fatalf("vision calls = %d, want 4: a set 4096 captions every shot again", r.vis.count())
 	}
-	if meta, _ := r.captionRep(t); meta["max_output_tokens"] != float64(4096) {
-		t.Fatalf("meta_json = %v, want max_output_tokens 4096", meta)
+	meta, ok := r.captionRep(t)
+	if !ok || meta["max_output_tokens"] != float64(4096) {
+		t.Fatalf("meta_json = %v (found %v), want max_output_tokens 4096", meta, ok)
 	}
 
 	// 512 is another identity: every shot is requested again, with the cap.
@@ -89,7 +90,7 @@ func TestCaptionCap1230_SetCapReachesEveryRequestAndJoinsTheIdentity(t *testing.
 	if n := r.storedUnder(t, doc.ContentHash, 0); n != 2 {
 		t.Fatalf("stored answers under the earlier identity = %d, want 2 (kept, unused)", n)
 	}
-	meta, ok := r.captionRep(t)
+	meta, ok = r.captionRep(t)
 	if !ok || meta["max_output_tokens"] != float64(512) {
 		t.Fatalf("meta_json = %v, want max_output_tokens 512", meta)
 	}
@@ -97,9 +98,13 @@ func TestCaptionCap1230_SetCapReachesEveryRequestAndJoinsTheIdentity(t *testing.
 	// Unset again: the earlier answers are still keyed, so nothing is sent.
 	r.run(t, r.service(t, captionsOpts{}))
 	if r.vis.count() != 6 {
-		t.Fatalf("vision calls = %d, want 4: stored answers are reused", r.vis.count())
+		t.Fatalf("vision calls = %d, want 6: stored answers are reused", r.vis.count())
 	}
-	if meta, _ := r.captionRep(t); meta["max_output_tokens"] != nil {
+	meta, ok = r.captionRep(t)
+	if !ok {
+		t.Fatal("no caption representation: want it rebuilt from the stored answers")
+	}
+	if meta["max_output_tokens"] != nil {
 		t.Fatalf("meta_json = %v, want the representation rebuilt without the cap", meta)
 	}
 }

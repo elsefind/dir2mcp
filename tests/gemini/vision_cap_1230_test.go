@@ -58,3 +58,27 @@ func TestVisionCap1230_MaxOutputTokensAndCutAnswer(t *testing.T) {
 		t.Fatalf("requests = %d, want 3: a cut answer is not retried", len(configs))
 	}
 }
+
+// A MAX_TOKENS candidate can carry no content object or an empty one: it is
+// still a cut answer, not a malformed response, so the stop rule counts it.
+func TestVisionCap1230_CutAnswerWithoutContent(t *testing.T) {
+	for name, candidate := range map[string]string{
+		"absent content": `{"finishReason":"MAX_TOKENS"}`,
+		"empty content":  `{"content":{},"finishReason":"MAX_TOKENS"}`,
+		"no parts":       `{"content":{"parts":[]},"finishReason":"MAX_TOKENS"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(`{"candidates":[` + candidate + `]}`))
+			}))
+			defer srv.Close()
+			c := newClient(srv.URL)
+			c.DefaultVisionModel = "gemini-vl"
+			img := []model.Image{{MIME: "image/png", Data: []byte{1}}}
+			out, err := c.GenerateWithImagesMaxTokens(context.Background(), "describe", img, 512)
+			if !errors.Is(err, model.ErrVisionAnswerCut) || out != "" {
+				t.Fatalf("out = %q, err = %v; want a cut answer error", out, err)
+			}
+		})
+	}
+}
