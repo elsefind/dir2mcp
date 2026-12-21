@@ -67,6 +67,10 @@ type HNSWIndex struct {
 	// and never drops a concurrent write that landed mid-save.
 	version      uint64
 	savedVersion uint64
+	// legacyFile is set when Load read a single-value v2 file (issue #1236).
+	// The index is then not clean: the next Save rewrites the file in the
+	// streamed format even with no mutation, and clears it. Guarded by mu.
+	legacyFile bool
 
 	// autosaveThreshold / autosaveMaxInterval throttle the *periodic* autosave
 	// (AutosaveTick) so a long ingest doesn't rewrite the whole snapshot on every
@@ -439,7 +443,7 @@ func (i *HNSWIndex) Save(ctx context.Context, path string) error {
 func (i *HNSWIndex) snapshotIfDirty() (hnswSaveView, uint64, bool) {
 	i.mu.RLock()
 	defer i.mu.RUnlock()
-	if i.version == i.savedVersion {
+	if i.version == i.savedVersion && !i.legacyFile {
 		return hnswSaveView{}, i.version, false
 	}
 	view := hnswSaveView{
@@ -464,6 +468,8 @@ func (i *HNSWIndex) markSaved(version uint64) {
 	if version > i.savedVersion {
 		i.savedVersion = version
 	}
+	// Every Save writes the streamed format.
+	i.legacyFile = false
 	i.lastSaveTime = time.Now()
 	i.mu.Unlock()
 }
@@ -515,7 +521,7 @@ func (i *HNSWIndex) Load(ctx context.Context, path string) error {
 	// The streamed format, or a single-value v2 file from an earlier version
 	// (issue #1236): an upgrade reads the old file, and the next save writes
 	// the streamed one.
-	snapshot, err := readHNSWSnapshot(file)
+	snapshot, legacy, err := readHNSWSnapshot(file)
 	if err != nil {
 		return err
 	}
@@ -533,7 +539,9 @@ func (i *HNSWIndex) Load(ctx context.Context, path string) error {
 	// The freshly loaded state is exactly what is on disk, so mark it clean
 	// (version is a mutation counter — Load is not a mutation, so leave it): a
 	// Save with no intervening mutation must not rewrite an identical snapshot.
+	// A single-value v2 file stays due for one rewrite in the streamed format.
 	i.savedVersion = i.version
+	i.legacyFile = legacy
 	i.mu.Unlock()
 	return nil
 }

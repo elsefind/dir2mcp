@@ -23,8 +23,7 @@ import (
 // The streamed file starts with hnswStreamMagic in raw bytes. A gob stream
 // follows: one hnswStreamHeader, then the vector batches, then the payload
 // batches. Each gob value holds at most hnswStreamBatchSize entries, so the
-// buffers stay small. Entries are written in chunk ID order, so the same index
-// gives the same file. Load still reads a single-value v2 file, so an upgrade
+// buffers stay small. Entries are written in chunk ID order. Load still reads a single-value v2 file, so an upgrade
 // needs no reindex; the next save writes the streamed format.
 var hnswStreamMagic = []byte("D2MHNS1\n")
 
@@ -127,7 +126,8 @@ func writeHNSWStream(w io.Writer, view hnswSaveView) error {
 
 // readHNSWSnapshot reads a snapshot in the streamed format, or in the earlier
 // single-value v2 format when the file does not start with hnswStreamMagic.
-func readHNSWSnapshot(r io.Reader) (hnswSnapshot, error) {
+// legacy reports the earlier format, so the index can rewrite the file.
+func readHNSWSnapshot(r io.Reader) (hnswSnapshot, bool, error) {
 	br := bufio.NewReaderSize(r, 1<<20)
 	head, err := br.Peek(len(hnswStreamMagic))
 	if err != nil || !bytes.Equal(head, hnswStreamMagic) {
@@ -135,14 +135,26 @@ func readHNSWSnapshot(r io.Reader) (hnswSnapshot, error) {
 		// comes here, and gob reports it as before.
 		var snapshot hnswSnapshot
 		if err := gob.NewDecoder(br).Decode(&snapshot); err != nil {
-			return hnswSnapshot{}, err
+			return hnswSnapshot{}, false, err
 		}
-		return snapshot, nil
+		return snapshot, true, nil
 	}
 	if _, err := br.Discard(len(hnswStreamMagic)); err != nil {
-		return hnswSnapshot{}, err
+		return hnswSnapshot{}, false, err
 	}
-	return readHNSWStream(gob.NewDecoder(br))
+	snapshot, err := readHNSWStream(gob.NewDecoder(br))
+	if err != nil {
+		return hnswSnapshot{}, false, err
+	}
+	// The header counts every entry. Anything after them means the header
+	// understates the file, and the load would drop entries.
+	if _, err := br.Peek(1); err != io.EOF {
+		if err == nil {
+			return hnswSnapshot{}, false, errors.New("index file has data after the entries its header counts")
+		}
+		return hnswSnapshot{}, false, err
+	}
+	return snapshot, false, nil
 }
 
 // maxHNSWStreamMapHint bounds the map size hint from a header, so a damaged
@@ -169,7 +181,8 @@ func readHNSWStream(dec *gob.Decoder) (hnswSnapshot, error) {
 }
 
 // readHNSWVectorBatches reads vector batches until count entries are read.
-// A batch that is empty, uneven or past count is an error.
+// A batch that is empty, uneven or past count, or a chunk ID read twice, is
+// an error.
 func readHNSWVectorBatches(dec *gob.Decoder, count int) (map[uint64][]float32, error) {
 	vectors := make(map[uint64][]float32, min(count, maxHNSWStreamMapHint))
 	for read := 0; read < count; {
@@ -181,6 +194,9 @@ func readHNSWVectorBatches(dec *gob.Decoder, count int) (map[uint64][]float32, e
 			return nil, errors.New("index vector batch does not match the header")
 		}
 		for k, id := range batch.IDs {
+			if _, dup := vectors[id]; dup {
+				return nil, fmt.Errorf("index vectors hold chunk %d twice", id)
+			}
 			vectors[id] = batch.Vectors[k]
 		}
 		read += len(batch.IDs)
@@ -189,7 +205,8 @@ func readHNSWVectorBatches(dec *gob.Decoder, count int) (map[uint64][]float32, e
 }
 
 // readHNSWPayloadBatches reads payload batches until count entries are read.
-// A batch that is empty, uneven or past count is an error.
+// A batch that is empty, uneven or past count, or a chunk ID read twice, is
+// an error.
 func readHNSWPayloadBatches(dec *gob.Decoder, count int) (map[uint64]model.IndexPayload, error) {
 	payloads := make(map[uint64]model.IndexPayload, min(count, maxHNSWStreamMapHint))
 	for read := 0; read < count; {
@@ -201,6 +218,9 @@ func readHNSWPayloadBatches(dec *gob.Decoder, count int) (map[uint64]model.Index
 			return nil, errors.New("index payload batch does not match the header")
 		}
 		for k, id := range batch.IDs {
+			if _, dup := payloads[id]; dup {
+				return nil, fmt.Errorf("index payloads hold chunk %d twice", id)
+			}
 			payloads[id] = batch.Payloads[k]
 		}
 		read += len(batch.IDs)

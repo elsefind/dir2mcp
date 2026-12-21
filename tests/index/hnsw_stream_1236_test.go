@@ -39,7 +39,10 @@ func streamPayload(id uint64) model.IndexPayload {
 		EndMS:    int(id)*1000 + 500,
 		Language: "ru",
 		Snippet:  "snippet",
-		Span:     model.Span{Kind: "time", StartMS: int(id) * 1000, EndMS: int(id)*1000 + 500},
+		// Several attribute keys: gob writes a map in no fixed order, so the
+		// comparison is of the decoded state, not of the bytes.
+		Span: model.Span{Kind: "time", StartMS: int(id) * 1000, EndMS: int(id)*1000 + 500,
+			Attributes: map[string]string{"speaker": "S1", "lang": "ru", "part": string(rune('a' + id%5))}},
 		MediaRef: "media",
 	}
 }
@@ -102,6 +105,58 @@ func resave(t *testing.T, idx *index.HNSWIndex, path string) {
 	}
 }
 
+// streamEntry is what a load gives for one chunk: its payload and its score
+// against two fixed queries, which stand for its vector.
+type streamEntry struct {
+	payload model.IndexPayload
+	scores  [2]float32
+}
+
+// indexState loads path into a new index and gives its identity and entries.
+func indexState(t *testing.T, path string, dim int) (string, map[uint64]streamEntry) {
+	t.Helper()
+	ctx := context.Background()
+	idx := index.NewHNSWIndex("")
+	if err := idx.Load(ctx, path); err != nil {
+		t.Fatalf("Load(%s): %v", path, err)
+	}
+	identity, _ := idx.Identity(ctx)
+	out := map[uint64]streamEntry{}
+	for q := 0; q < 2; q++ {
+		query := make([]float32, dim)
+		query[q] = 1
+		hits, err := idx.Search(ctx, query, 1<<20, model.Filter{})
+		if err != nil {
+			t.Fatalf("Search: %v", err)
+		}
+		for _, h := range hits {
+			e := out[h.ChunkID]
+			e.payload = h.Payload
+			e.scores[q] = float32(h.Score)
+			out[h.ChunkID] = e
+		}
+	}
+	return identity, out
+}
+
+// sameState fails t when the two files load to different states.
+func sameState(t *testing.T, a, b string, dim int) {
+	t.Helper()
+	idA, stateA := indexState(t, a, dim)
+	idB, stateB := indexState(t, b, dim)
+	if idA != idB {
+		t.Fatalf("identity %q != %q", idA, idB)
+	}
+	if len(stateA) != len(stateB) {
+		t.Fatalf("%d entries != %d entries", len(stateA), len(stateB))
+	}
+	for id, e := range stateA {
+		if !reflect.DeepEqual(e, stateB[id]) {
+			t.Fatalf("chunk %d differs: %+v != %+v", id, e, stateB[id])
+		}
+	}
+}
+
 func readStreamFile(t *testing.T, path string) []byte {
 	t.Helper()
 	data, err := os.ReadFile(path)
@@ -112,8 +167,8 @@ func readStreamFile(t *testing.T, path string) []byte {
 }
 
 // The save writes the streamed format, and a load of it gives the same state:
-// saving the loaded index again gives the same bytes. 3000 entries span
-// several batches.
+// saving the loaded index again gives a file that loads to that state. 3000
+// entries span several batches.
 func TestHNSWIndex_StreamedSaveRoundTrip_1236(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
@@ -163,9 +218,7 @@ func TestHNSWIndex_StreamedSaveRoundTrip_1236(t *testing.T) {
 	}
 
 	resave(t, loaded, second)
-	if !bytes.Equal(saved, readStreamFile(t, second)) {
-		t.Fatal("saving the loaded index gave different bytes: the round trip lost or changed state")
-	}
+	sameState(t, first, second, 8)
 }
 
 // legacyV2Snapshot has the field names of the single gob value that a v2 file
@@ -226,15 +279,56 @@ func TestHNSWIndex_LoadsSingleValueV2File_1236(t *testing.T) {
 	if got, _ := loaded.Identity(ctx); got != "local|embed|4" {
 		t.Fatalf("identity after the legacy load = %q", got)
 	}
+	// A plain Save, with no mutation, rewrites the legacy file.
 	upgraded := filepath.Join(dir, "upgraded", index.TextIndexFileName)
-	resave(t, loaded, upgraded)
-	got := readStreamFile(t, upgraded)
-	if !bytes.HasPrefix(got, []byte(streamMagic)) {
+	if err := loaded.Save(ctx, upgraded); err != nil {
+		t.Fatalf("Save after the legacy load: %v", err)
+	}
+	if !bytes.HasPrefix(readStreamFile(t, upgraded), []byte(streamMagic)) {
 		t.Fatal("the save after a legacy load did not write the streamed format")
 	}
-	if !bytes.Equal(got, readStreamFile(t, wantPath)) {
-		t.Fatal("the legacy load lost or changed state: its save differs from the same state saved directly")
+	sameState(t, upgraded, wantPath, dim)
+
+	// Once rewritten, the index is clean again: the next plain Save writes nothing.
+	again := filepath.Join(dir, "again", index.TextIndexFileName)
+	if err := loaded.Save(ctx, again); err != nil {
+		t.Fatalf("second Save: %v", err)
 	}
+	if _, err := os.Stat(again); !os.IsNotExist(err) {
+		t.Fatalf("a clean index wrote a file on Save (stat err %v)", err)
+	}
+}
+
+// These have the field names of the stream values; gob matches by name.
+type streamHeader struct {
+	Identity string
+	Vectors  int
+	Payloads int
+}
+type streamVectorBatch struct {
+	IDs     []uint64
+	Vectors [][]float32
+}
+type streamPayloadBatch struct {
+	IDs      []uint64
+	Payloads []model.IndexPayload
+}
+
+// craftedStream writes the marker, a header with the given counts, then values.
+func craftedStream(t *testing.T, vectors, payloads int, values ...any) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	buf.WriteString(streamMagic)
+	enc := gob.NewEncoder(&buf)
+	if err := enc.Encode(streamHeader{Identity: "x", Vectors: vectors, Payloads: payloads}); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range values {
+		if err := enc.Encode(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return buf.Bytes()
 }
 
 // A damaged streamed file fails the load with an error; it never loads part of
@@ -257,6 +351,25 @@ func TestHNSWIndex_DamagedStreamFailsLoad_1236(t *testing.T) {
 		{"truncated in the payloads", whole[:len(whole)-200]},
 		{"marker only", []byte(streamMagic)},
 	}
+	cases = append(cases,
+		struct {
+			name string
+			data []byte
+		}{"data after the counted entries", craftedStream(t, 1, 0,
+			streamVectorBatch{IDs: []uint64{1}, Vectors: [][]float32{{1}}},
+			streamPayloadBatch{IDs: []uint64{1}, Payloads: []model.IndexPayload{{ChunkID: 1}}})},
+		struct {
+			name string
+			data []byte
+		}{"a chunk twice in one batch", craftedStream(t, 2, 0,
+			streamVectorBatch{IDs: []uint64{1, 1}, Vectors: [][]float32{{1}, {2}}})},
+		struct {
+			name string
+			data []byte
+		}{"a chunk twice across batches", craftedStream(t, 0, 2,
+			streamPayloadBatch{IDs: []uint64{3}, Payloads: []model.IndexPayload{{ChunkID: 3}}},
+			streamPayloadBatch{IDs: []uint64{3}, Payloads: []model.IndexPayload{{ChunkID: 3}}})},
+	)
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			p := filepath.Join(t.TempDir(), index.TextIndexFileName)
