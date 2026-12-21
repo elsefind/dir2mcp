@@ -23,8 +23,9 @@ import (
 // The streamed file starts with hnswStreamMagic in raw bytes. A gob stream
 // follows: one hnswStreamHeader, then the vector batches, then the payload
 // batches. Each gob value holds at most hnswStreamBatchSize entries, so the
-// buffers stay small. Entries are written in chunk ID order. Load still reads a single-value v2 file, so an upgrade
-// needs no reindex; the next save writes the streamed format.
+// buffers stay small. Entries are written in chunk ID order. Load still
+// reads a single-value v2 file, so an upgrade needs no reindex; the next save
+// writes the streamed format.
 var hnswStreamMagic = []byte("D2MHNS1\n")
 
 // hnswStreamBatchSize is the number of entries in one gob value. With

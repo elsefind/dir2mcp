@@ -105,55 +105,71 @@ func resave(t *testing.T, idx *index.HNSWIndex, path string) {
 	}
 }
 
-// streamEntry is what a load gives for one chunk: its payload and its score
-// against two fixed queries, which stand for its vector.
-type streamEntry struct {
-	payload model.IndexPayload
-	scores  [2]float32
+// streamState is the content of a streamed index file, decoded with the
+// test's own copies of the stream types: maps, so gob's map order does not
+// matter, and the stored vectors, not scores that stand for them.
+type streamState struct {
+	identity string
+	vectors  map[uint64][]float32
+	payloads map[uint64]model.IndexPayload
 }
 
-// indexState loads path into a new index and gives its identity and entries.
-func indexState(t *testing.T, path string, dim int) (string, map[uint64]streamEntry) {
+// decodeStream checks that path loads into an index, then decodes its entries.
+func decodeStream(t *testing.T, path string) streamState {
 	t.Helper()
-	ctx := context.Background()
-	idx := index.NewHNSWIndex("")
-	if err := idx.Load(ctx, path); err != nil {
+	if err := index.NewHNSWIndex("").Load(context.Background(), path); err != nil {
 		t.Fatalf("Load(%s): %v", path, err)
 	}
-	identity, _ := idx.Identity(ctx)
-	out := map[uint64]streamEntry{}
-	for q := 0; q < 2; q++ {
-		query := make([]float32, dim)
-		query[q] = 1
-		hits, err := idx.Search(ctx, query, 1<<20, model.Filter{})
-		if err != nil {
-			t.Fatalf("Search: %v", err)
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(raw, []byte(streamMagic)) {
+		t.Fatalf("%s is not a streamed index file", path)
+	}
+	dec := gob.NewDecoder(bytes.NewReader(raw[len(streamMagic):]))
+	var h streamHeader
+	if err := dec.Decode(&h); err != nil {
+		t.Fatalf("header: %v", err)
+	}
+	st := streamState{identity: h.Identity, vectors: map[uint64][]float32{}, payloads: map[uint64]model.IndexPayload{}}
+	for len(st.vectors) < h.Vectors {
+		var b streamVectorBatch
+		if err := dec.Decode(&b); err != nil {
+			t.Fatalf("vector batch: %v", err)
 		}
-		for _, h := range hits {
-			e := out[h.ChunkID]
-			e.payload = h.Payload
-			e.scores[q] = float32(h.Score)
-			out[h.ChunkID] = e
+		for k, id := range b.IDs {
+			st.vectors[id] = b.Vectors[k]
 		}
 	}
-	return identity, out
+	for len(st.payloads) < h.Payloads {
+		var b streamPayloadBatch
+		if err := dec.Decode(&b); err != nil {
+			t.Fatalf("payload batch: %v", err)
+		}
+		for k, id := range b.IDs {
+			st.payloads[id] = b.Payloads[k]
+		}
+	}
+	return st
 }
 
-// sameState fails t when the two files load to different states.
-func sameState(t *testing.T, a, b string, dim int) {
+// sameState fails unless the two index files hold the same identity, the
+// same vectors coordinate for coordinate, and the same payloads.
+func sameState(t *testing.T, a, b string) {
 	t.Helper()
-	idA, stateA := indexState(t, a, dim)
-	idB, stateB := indexState(t, b, dim)
-	if idA != idB {
-		t.Fatalf("identity %q != %q", idA, idB)
+	sa, sb := decodeStream(t, a), decodeStream(t, b)
+	if sa.identity != sb.identity {
+		t.Fatalf("identity %q != %q", sa.identity, sb.identity)
 	}
-	if len(stateA) != len(stateB) {
-		t.Fatalf("%d entries != %d entries", len(stateA), len(stateB))
+	if len(sa.vectors) == 0 {
+		t.Fatalf("%s holds no vectors", a)
 	}
-	for id, e := range stateA {
-		if !reflect.DeepEqual(e, stateB[id]) {
-			t.Fatalf("chunk %d differs: %+v != %+v", id, e, stateB[id])
-		}
+	if !reflect.DeepEqual(sa.vectors, sb.vectors) {
+		t.Fatalf("vectors differ between %s and %s", a, b)
+	}
+	if !reflect.DeepEqual(sa.payloads, sb.payloads) {
+		t.Fatalf("payloads differ between %s and %s", a, b)
 	}
 }
 
@@ -218,7 +234,7 @@ func TestHNSWIndex_StreamedSaveRoundTrip_1236(t *testing.T) {
 	}
 
 	resave(t, loaded, second)
-	sameState(t, first, second, 8)
+	sameState(t, first, second)
 }
 
 // legacyV2Snapshot has the field names of the single gob value that a v2 file
@@ -287,7 +303,7 @@ func TestHNSWIndex_LoadsSingleValueV2File_1236(t *testing.T) {
 	if !bytes.HasPrefix(readStreamFile(t, upgraded), []byte(streamMagic)) {
 		t.Fatal("the save after a legacy load did not write the streamed format")
 	}
-	sameState(t, upgraded, wantPath, dim)
+	sameState(t, upgraded, wantPath)
 
 	// Once rewritten, the index is clean again: the next plain Save writes nothing.
 	again := filepath.Join(dir, "again", index.TextIndexFileName)
