@@ -70,7 +70,8 @@ jobs:
 
   race:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Above the -timeout 20m of `make test-race` (#1238).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
