@@ -2,7 +2,6 @@ package index
 
 import (
 	"context"
-	"encoding/gob"
 	"errors"
 	"log"
 	"math"
@@ -106,12 +105,14 @@ type HNSWIndexMetrics struct {
 	DimensionMismatch atomic.Int64
 }
 
-// hnswSnapshot is the on-disk gob shape (issue #247). It is a distinct,
+// hnswSnapshot is the decoded index state, and the single gob value that a v2
+// file held before the streamed format (issue #247, #1236). It is a distinct,
 // self-describing struct rather than a bare map[uint64][]float32 so the payload
 // metadata and embed identity persist alongside the vectors. To avoid gob
 // decode ambiguity with the legacy bare-map format, the persisted filename is
 // versioned (see NewHNSWIndex / vectors_*.v2.hnsw); a missing v2 file is treated
-// as a fresh index that reindex will repopulate.
+// as a fresh index that reindex will repopulate. Save writes the streamed
+// format (hnsw_stream.go); Load reads both.
 type hnswSnapshot struct {
 	Vectors  map[uint64][]float32
 	Payloads map[uint64]model.IndexPayload
@@ -351,8 +352,8 @@ func (i *HNSWIndex) logf(format string, args ...interface{}) {
 	log.Printf(format, args...)
 }
 
-// Save snapshots the index (vectors + payloads + identity) to path via gob,
-// using an atomic temp-file rename. See hnswSnapshot for the format rationale.
+// Save snapshots the index (vectors + payloads + identity) to path in the
+// streamed format (hnsw_stream.go), using an atomic temp-file rename.
 func (i *HNSWIndex) Save(ctx context.Context, path string) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -364,17 +365,16 @@ func (i *HNSWIndex) Save(ctx context.Context, path string) error {
 		return errors.New("path is required")
 	}
 
-	// Snapshot under the read lock so concurrent Upsert/Delete don't block on
-	// the gob encoding and file I/O, and so we deep-copy each slice rather than
-	// race with callers who might mutate the originals later. The version is
-	// captured atomically with the snapshot; when it equals the last saved
-	// version nothing has changed since the previous durable write, so we skip
-	// re-encoding and rewriting the whole index — no snapshot copy, no mkdir, no
-	// I/O (issue #429 F7).
-	snapshot, version, dirty := i.snapshotIfDirty()
+	// Take the entries under the read lock so concurrent Upsert/Delete don't
+	// block on the encoding and file I/O. The version is captured atomically
+	// with the entries; when it equals the last saved version nothing has
+	// changed since the previous durable write, so we skip re-encoding and
+	// rewriting the whole index — no snapshot, no mkdir, no I/O (issue #429 F7).
+	view, version, dirty := i.snapshotIfDirty()
 	if !dirty {
 		return nil
 	}
+	view.sortByID()
 
 	// Ensure the destination directory exists before writing. The temp file is
 	// created in the *same* directory as path (path+".tmp") so the subsequent
@@ -393,8 +393,9 @@ func (i *HNSWIndex) Save(ctx context.Context, path string) error {
 		return err
 	}
 
-	enc := gob.NewEncoder(file)
-	if err := enc.Encode(snapshot); err != nil {
+	// The streamed format keeps each gob value small, so the save never holds
+	// a buffer the size of the file (issue #1236).
+	if err := writeHNSWStream(file, view); err != nil {
 		closeErr := file.Close()
 		_ = os.Remove(tmpPath)
 		return errors.Join(err, closeErr)
@@ -421,30 +422,38 @@ func (i *HNSWIndex) Save(ctx context.Context, path string) error {
 }
 
 // snapshotIfDirty captures, under the read lock, the mutation version and — only
-// when it differs from the last saved version — a deep copy of the index state
-// for persistence. The bool reports whether a save is needed; when false the
-// returned snapshot is empty and callers must skip the write. Capturing the
-// version and the copied state under the same lock makes the dirty decision
-// race-free: a concurrent Upsert/Delete either lands before the copy (included,
-// version advanced) or after (excluded, version advanced past the captured
-// value so the next Save re-persists it).
-func (i *HNSWIndex) snapshotIfDirty() (hnswSnapshot, uint64, bool) {
+// when it differs from the last saved version — the entries to persist. The
+// bool reports whether a save is needed; when false the returned view is empty
+// and callers must skip the write. Capturing the version and the entries under
+// the same lock makes the dirty decision race-free: a concurrent Upsert/Delete
+// either lands before the capture (included, version advanced) or after
+// (excluded, version advanced past the captured value so the next Save
+// re-persists it).
+//
+// The view shares the stored vector slices instead of copying them (issue
+// #1236): a stored vector is never changed in place, because Upsert stores a
+// private copy, Delete removes the key, and Load and Reset replace the map. A
+// later Upsert of the same chunk ID puts a new slice in the map and leaves the
+// one in the view as it was. Keep that rule: code that writes into a stored
+// slice must copy it first.
+func (i *HNSWIndex) snapshotIfDirty() (hnswSaveView, uint64, bool) {
 	i.mu.RLock()
 	defer i.mu.RUnlock()
 	if i.version == i.savedVersion {
-		return hnswSnapshot{}, i.version, false
+		return hnswSaveView{}, i.version, false
 	}
-	vectors := make(map[uint64][]float32, len(i.vectors))
-	for k, v := range i.vectors {
-		copied := make([]float32, len(v))
-		copy(copied, v)
-		vectors[k] = copied
+	view := hnswSaveView{
+		identity: i.identity,
+		vectors:  make([]hnswVectorEntry, 0, len(i.vectors)),
+		payloads: make([]hnswPayloadEntry, 0, len(i.payloads)),
 	}
-	payloads := make(map[uint64]model.IndexPayload, len(i.payloads))
-	for k, v := range i.payloads {
-		payloads[k] = v
+	for id, vec := range i.vectors {
+		view.vectors = append(view.vectors, hnswVectorEntry{id: id, vec: vec})
 	}
-	return hnswSnapshot{Vectors: vectors, Payloads: payloads, Identity: i.identity}, i.version, true
+	for id, payload := range i.payloads {
+		view.payloads = append(view.payloads, hnswPayloadEntry{id: id, payload: payload})
+	}
+	return view, i.version, true
 }
 
 // markSaved advances savedVersion to the version captured by a successful Save.
@@ -479,7 +488,8 @@ func (i *HNSWIndex) AutosaveTick(ctx context.Context, path string) error {
 	return i.Save(ctx, path)
 }
 
-// Load restores the index from a v2 snapshot file. A missing file is treated as
+// Load restores the index from a v2 snapshot file, streamed or single-value
+// (hnsw_stream.go). A missing file is treated as
 // a fresh index (no error) — a legacy bare-map file under the old name is simply
 // not present at the v2 path, so the corpus is repopulated on the next reindex.
 func (i *HNSWIndex) Load(ctx context.Context, path string) error {
@@ -502,9 +512,11 @@ func (i *HNSWIndex) Load(ctx context.Context, path string) error {
 	}
 	defer func() { _ = file.Close() }()
 
-	var snapshot hnswSnapshot
-	dec := gob.NewDecoder(file)
-	if err := dec.Decode(&snapshot); err != nil {
+	// The streamed format, or a single-value v2 file from an earlier version
+	// (issue #1236): an upgrade reads the old file, and the next save writes
+	// the streamed one.
+	snapshot, err := readHNSWSnapshot(file)
+	if err != nil {
 		return err
 	}
 	if snapshot.Vectors == nil {
