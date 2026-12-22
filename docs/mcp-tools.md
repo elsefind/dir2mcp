@@ -154,9 +154,11 @@ ingestion attempts to save the detected title with the document before
 publishing chunks. HTML routed through a structured extractor does this
 after choosing the structured result or raw fallback. If that write fails,
 the scan leaves the previous title intact and does not publish new chunks
-for the file. An edit that removes the last title clears the field on the
-next successful scan. Use `rel_path` and `span` to open the source, since
-several documents can share a title.
+for the file. For raw text and HTML, an edit that removes the last title
+clears the field on the next successful scan. Other extracted documents,
+such as PDF and DOCX, keep the previous title when an edit leaves no title
+to detect. Use `rel_path` and `span` to open the source, since several
+documents can share a title.
 
 ### Inline citation tags in an answer
 
