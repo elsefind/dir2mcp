@@ -56,7 +56,7 @@ RUN_INTEGRATION_TESTS=1 MISTRAL_API_KEY=... MISTRAL_STT_SAMPLE=/path/to/file.mp3
 ## Rules
 
 - Read `dirstral-spec/docs/SPEC.md` and the affected packages before you change behavior. Check that the plan still matches the code. Follow the architecture and the test patterns that are there.
-- A change to observable behavior is spec-first: merge it in the spec repository, then move the submodule in the code PR (see `CONTRIBUTING.md`).
+- A change to observable behavior is spec-first: merge it in the spec repository, then move the submodule in the code PR (see `CONTRIBUTING.md`). A bug fix that makes the code match the spec needs no spec change.
 - Keep each change scoped to its issue. No unrelated refactors.
 - Keep tool, schema and error contracts stable, and errors machine-parseable on the MCP and x402 paths.
 - Never hardcode keys, tokens or provider base URLs. Never log secrets or raw sensitive payloads.
