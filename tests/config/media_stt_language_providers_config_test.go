@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestMediaSTTLanguageProviders_Default confirms the routing table is empty by

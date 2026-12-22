@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/appstate"
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/appstate"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // Issue #1117: when an extraction error ends only in the document row, the

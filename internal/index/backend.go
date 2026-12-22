@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/index/diskindex"
-	"github.com/dirstral/dir2mcp/internal/index/pgvectorindex"
-	"github.com/dirstral/dir2mcp/internal/index/qdrantindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index/diskindex"
+	"github.com/elsefind/dir2mcp/internal/index/pgvectorindex"
+	"github.com/elsefind/dir2mcp/internal/index/qdrantindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Backend names for the index.backend selector (issue #246). The seam is

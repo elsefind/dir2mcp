@@ -3,7 +3,7 @@ package ingest
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestActiveOCRIdentityForPath_PandocRouteUsesPandocIdentity is the regression for

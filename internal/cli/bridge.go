@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/elevenlabsbridge"
+	"github.com/elsefind/dir2mcp/internal/elevenlabsbridge"
 )
 
 func (a *App) runBridge(ctx context.Context, global globalOptions, args []string) int {

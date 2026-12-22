@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/statefs"
-	storepkg "github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/internal/x402"
+	"github.com/elsefind/dir2mcp/internal/statefs"
+	storepkg "github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/x402"
 )
 
 type paymentExecutionOutcome struct {

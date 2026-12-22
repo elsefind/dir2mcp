@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // Spec 0.102.0 (SPEC §8.9.4, df-005): a recognition span stores `derivation`

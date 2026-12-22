@@ -26,7 +26,7 @@ builds:
     # injected into unused symbols and have been dropped — re-add when
     # the runtime actually reads them.
     ldflags:
-      - -s -w -X github.com/dirstral/dir2mcp/internal/buildinfo.Version={{.Version}}
+      - -s -w -X github.com/elsefind/dir2mcp/internal/buildinfo.Version={{.Version}}
     # Pin embedded archive/build timestamps to the commit time so the archive
     # is reproducible rather than stamped with the wall-clock build time.
     mod_timestamp: "{{ .CommitTimestamp }}"
@@ -49,7 +49,7 @@ builds:
     flags:
       - -trimpath
     ldflags:
-      - -s -w -X github.com/dirstral/dir2mcp/internal/buildinfo.Version={{.Version}}
+      - -s -w -X github.com/elsefind/dir2mcp/internal/buildinfo.Version={{.Version}}
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 
@@ -78,7 +78,7 @@ checksum:
 # Verify a downloaded release with:
 #   cosign verify-blob checksums.txt \
 #     --signature checksums.txt.sig --certificate checksums.txt.pem \
-#     --certificate-identity-regexp 'https://github.com/dirstral/dir2mcp/.*' \
+#     --certificate-identity-regexp 'https://github.com/elsefind/dir2mcp/.*' \
 #     --certificate-oidc-issuer https://token.actions.githubusercontent.com
 signs:
   - cmd: cosign
@@ -102,7 +102,7 @@ sboms:
 
 release:
   github:
-    owner: dirstral
+    owner: elsefind
     name: dir2mcp
   name_template: "{{.ProjectName}} {{.Tag}}"
 
@@ -111,11 +111,11 @@ brews:
     ids:
       - dir2mcp-archive
     repository:
-      owner: dirstral
+      owner: elsefind
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     directory: Formula
-    homepage: https://github.com/dirstral/dir2mcp
+    homepage: https://github.com/elsefind/dir2mcp
     description: Deploy any local directory as an MCP knowledge server with indexing, retrieval, and citations.
     license: MIT
     # Symmetric conflict with dir2mcp-full (which already declares the
@@ -140,12 +140,12 @@ brews:
 
 # Nix flake publisher (lean dir2mcp binary only; docling-full is out of
 # scope and ships via container/Homebrew). GoReleaser regenerates a versioned
-# flake derivation on every tag and pushes it to dirstral/nix-user-repository,
+# flake derivation on every tag and pushes it to elsefind/nix-user-repository,
 # mirroring how the Homebrew `brews` block above pushes to homebrew-tap.
 #
 # REQUIRED before the first release with this block on `main`:
 # set NIX_USER_REPOSITORY_GITHUB_TOKEN (a PAT with `repo` scope on
-# dirstral/nix-user-repository) as a repository secret on dir2mcp, exactly like
+# elsefind/nix-user-repository) as a repository secret on dir2mcp, exactly like
 # HOMEBREW_TAP_GITHUB_TOKEN. Without it, the nix publish step fails the release.
 # Container image on GHCR, one per arch plus a multi-arch manifest. The
 # Dockerfile copies the linux binary GoReleaser already built, so the image
@@ -160,7 +160,7 @@ dockers:
     dockerfile: Dockerfile.goreleaser
     use: buildx
     image_templates:
-      - "ghcr.io/dirstral/dir2mcp:{{ .Version }}-amd64"
+      - "ghcr.io/elsefind/dir2mcp:{{ .Version }}-amd64"
     build_flag_templates:
       - "--platform=linux/amd64"
       - "--label=org.opencontainers.image.version={{ .Version }}"
@@ -176,7 +176,7 @@ dockers:
     dockerfile: Dockerfile.goreleaser
     use: buildx
     image_templates:
-      - "ghcr.io/dirstral/dir2mcp:{{ .Version }}-arm64"
+      - "ghcr.io/elsefind/dir2mcp:{{ .Version }}-arm64"
     build_flag_templates:
       - "--platform=linux/arm64"
       - "--label=org.opencontainers.image.version={{ .Version }}"
@@ -187,26 +187,26 @@ dockers:
       - docker/entrypoint.sh
 
 docker_manifests:
-  - name_template: "ghcr.io/dirstral/dir2mcp:{{ .Version }}"
+  - name_template: "ghcr.io/elsefind/dir2mcp:{{ .Version }}"
     image_templates:
-      - "ghcr.io/dirstral/dir2mcp:{{ .Version }}-amd64"
-      - "ghcr.io/dirstral/dir2mcp:{{ .Version }}-arm64"
-  - name_template: "ghcr.io/dirstral/dir2mcp:latest"
+      - "ghcr.io/elsefind/dir2mcp:{{ .Version }}-amd64"
+      - "ghcr.io/elsefind/dir2mcp:{{ .Version }}-arm64"
+  - name_template: "ghcr.io/elsefind/dir2mcp:latest"
     # A prerelease tag (v1.2.3-rc1) must not replace the stable latest.
     skip_push: auto
     image_templates:
-      - "ghcr.io/dirstral/dir2mcp:{{ .Version }}-amd64"
-      - "ghcr.io/dirstral/dir2mcp:{{ .Version }}-arm64"
+      - "ghcr.io/elsefind/dir2mcp:{{ .Version }}-amd64"
+      - "ghcr.io/elsefind/dir2mcp:{{ .Version }}-arm64"
 
 nix:
   - name: dir2mcp
     ids:
       - dir2mcp-archive
     repository:
-      owner: dirstral
+      owner: elsefind
       name: nix-user-repository
       token: "{{ .Env.NIX_USER_REPOSITORY_GITHUB_TOKEN }}"
-    homepage: https://github.com/dirstral/dir2mcp
+    homepage: https://github.com/elsefind/dir2mcp
     description: Deploy any local directory as an MCP knowledge server with indexing, retrieval, and citations (lean binary).
     license: mit
     # Lean binary install; no docling runtime bundled.

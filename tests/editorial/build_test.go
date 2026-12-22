@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 // The mapping of SPEC §7.11.4 at the unit level. The end-to-end form of

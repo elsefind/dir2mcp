@@ -57,11 +57,15 @@ type TranscriptCoverage struct {
 	// failed window. Transient: it decides the outcome of the decode that
 	// produced it (§8.6.13) and is not part of the persisted coverage object.
 	WindowsFailed int `json:"-"`
-	// Identity is the §8.6.7 "provider/model" that produced this transcript. It
-	// is NOT part of the persisted coverage object; a reader fills it from the
-	// sibling fields of the same meta_json so a §7.7 report can name what
-	// decoded the recording without carrying the whole meta around.
-	Identity string `json:"-"`
+	// Engines are the "profile/model" engines that decoded this transcript,
+	// read from the sibling fields of the same meta_json in the SPEC §8.2.4
+	// reader order (TranscriptEngineMeta.Engines): decoded_by when present,
+	// else the per-range routes, the route, or provider and model. More than
+	// one only for a window-scoped transcript whose ranges name different
+	// profiles. NOT part of the persisted coverage object; a reader fills it so
+	// a §7.7 report can name what decoded the recording without carrying the
+	// whole meta around.
+	Engines []string `json:"-"`
 	// RefusedQualityReason is the §8.6.6 reason of the FIRST window refused as
 	// quality_gate (§8.2.2), for the log line and the TRANSCRIBE_FAILED message
 	// when every window was refused that way. Transient: the persisted record
@@ -254,8 +258,9 @@ type TranscriptCoverageSummary struct {
 	// zero: an unknown length counted as no shortfall is the silence §7.7
 	// forbids.
 	UnknownDuration int64 `json:"unknown_duration"`
-	// Providers are the distinct "provider/model" identities recorded on those
-	// transcripts (§8.6.7), sorted. This is what a §7.7 remediation may name: the
+	// Providers are the distinct "profile/model" engines that decoded those
+	// transcripts (SPEC §8.2.4 decoded_by, else the reader fallback order),
+	// sorted. This is what a §7.7 remediation may name: the
 	// ENDPOINT that served a window is not recorded, and one provider may be
 	// routed to several, so a report that named one would be guessing.
 	Providers []string `json:"providers,omitempty"`

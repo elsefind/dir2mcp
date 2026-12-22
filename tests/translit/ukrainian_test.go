@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/translit"
+	"github.com/elsefind/dir2mcp/internal/translit"
 )
 
 // The Ukrainian convention is the national system: Cabinet of Ministers

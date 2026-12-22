@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // TestTimeSpanWordsRoundTrip pins that per-word timing on a "time" span survives

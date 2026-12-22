@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/internal/subexport"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/subexport"
 )
 
 // SPEC §8.6.10 (0.91.0): under media.subtitles.ttml.layout=divs each language

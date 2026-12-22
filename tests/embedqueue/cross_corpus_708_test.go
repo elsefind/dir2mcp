@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // #708: two corpora pointed at ONE broker collided. Jobs carried `corpus_id`,

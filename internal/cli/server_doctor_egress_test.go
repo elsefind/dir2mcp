@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // TestHostIsLocal_Classification proves the egress check's host classifier

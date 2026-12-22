@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/editorial"
+	"github.com/elsefind/dir2mcp/internal/editorial"
 )
 
 // editorialImportPollInterval is how often a running daemon looks for a staged

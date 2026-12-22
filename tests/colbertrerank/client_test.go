@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/colbertrerank"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/colbertrerank"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 type rerankBody struct {

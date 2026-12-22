@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/avutil"
 )
 
 // SPEC §8.11.3 (spec 0.105.0): the daemon decodes the frame at each keyframe

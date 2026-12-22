@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // SMIL caption patch (SPEC §8.6.14, `media.subtitles.emit.smil`).

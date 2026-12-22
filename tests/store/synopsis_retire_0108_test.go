@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // SPEC §8.13.6 (spec 0.108.0): the end-of-scan sweep retires a synopsis whose

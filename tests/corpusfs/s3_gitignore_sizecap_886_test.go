@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // Issue #886: on S3 the size cap ran during the listing and the gitignore

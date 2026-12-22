@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // Secret-policy re-evaluation (SPEC §7.2, spec 0.99.0).

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // This file is the window-scope half of the SPEC §8.2.4 retry (spec 0.82.0,

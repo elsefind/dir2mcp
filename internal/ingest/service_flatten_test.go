@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 func TestFlattenJSONForIndexing_MapAndArray(t *testing.T) {

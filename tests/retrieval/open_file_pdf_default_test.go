@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // writePDFAndOCRCache writes a fake PDF at relPath under root and seeds the

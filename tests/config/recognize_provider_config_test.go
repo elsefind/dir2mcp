@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // TestValidateRecognizeProvider exercises the design-0004 recognition binding

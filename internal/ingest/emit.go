@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/internal/subexport"
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/subexport"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // Subtitle write-back (SPEC §8.6.14).

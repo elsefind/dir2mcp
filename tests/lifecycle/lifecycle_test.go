@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/lifecycle"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/lifecycle"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // The three functions below are verbatim copies of the rules as they stood

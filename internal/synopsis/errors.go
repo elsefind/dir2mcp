@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/url"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // emptyAnswerMessage is the message of the chat adapters for an answer with

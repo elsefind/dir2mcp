@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/subexport"
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/subexport"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // TestBuildCuesForSegmentationUsesWordTimings pins that in broadcast mode a

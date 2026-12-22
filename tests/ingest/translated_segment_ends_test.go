@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // A chat-engine translation carries the source line's SPOKEN span (SPEC

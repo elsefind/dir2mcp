@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // The daemon-child marker and the launch handshake that proves it live in

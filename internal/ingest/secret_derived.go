@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
 )
 
 // Derived-text secret screening (dir2mcp #681).

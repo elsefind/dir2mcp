@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // This file holds the spec 0.99.0 details of the no-speech outcome. Spec

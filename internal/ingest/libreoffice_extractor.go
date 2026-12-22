@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 const (

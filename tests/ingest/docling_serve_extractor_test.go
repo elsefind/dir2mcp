@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // servedDoc is a minimal DoclingDocument the docling-serve stub returns inside

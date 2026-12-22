@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/protocol"
 )
 
 // fakeMCPServer answers initialize immediately and delays tools/call by

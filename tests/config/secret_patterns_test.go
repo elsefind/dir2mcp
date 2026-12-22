@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
 )
 
 // anyMatch reports whether the secret patterns, with the default allow list,

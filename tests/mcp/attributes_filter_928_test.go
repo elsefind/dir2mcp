@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/mcp"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // SPEC §9.10 (spec 0.59.0): the attributes filter on the tool surface. The

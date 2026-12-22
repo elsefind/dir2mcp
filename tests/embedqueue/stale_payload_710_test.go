@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/embedqueue"
+	"github.com/elsefind/dir2mcp/internal/embedqueue"
 )
 
 // #710: jobs carried no payload identity and workers threw away the one the

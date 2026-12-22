@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Dirstral/dir2mcp/actions/workflows/go.yml"><img src="https://github.com/Dirstral/dir2mcp/actions/workflows/go.yml/badge.svg" alt="CI"></a>
-  <a href="https://go.dev/"><img src="https://img.shields.io/badge/go-1.26.11+-00ADD8?logo=go" alt="Go 1.26.11+"></a>
+  <a href="https://github.com/elsefind/dir2mcp/actions/workflows/go.yml"><img src="https://github.com/elsefind/dir2mcp/actions/workflows/go.yml/badge.svg" alt="CI"></a>
+  <a href="https://go.dev/"><img src="https://img.shields.io/badge/go-1.26.12+-00ADD8?logo=go" alt="Go 1.26.12+"></a>
   <a href="https://golangci-lint.run/"><img src="https://img.shields.io/badge/lint-golangci--lint-brightgreen?logo=go&logoColor=white" alt="golangci-lint"></a>
-  <a href="https://pkg.go.dev/github.com/dirstral/dir2mcp"><img src="https://pkg.go.dev/badge/github.com/dirstral/dir2mcp.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/github.com/elsefind/dir2mcp"><img src="https://pkg.go.dev/badge/github.com/elsefind/dir2mcp.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
@@ -15,7 +15,9 @@
 Point it at a folder. Ask questions about what is inside, and get answers that
 cite the exact file and lines, or the exact seconds of a recording.
 
-dir2mcp indexes a directory (code, Markdown, PDFs and office documents, audio
+dir2mcp is the indexing server for **Elsefind**. It works on its own or as
+one of several [independently hosted archives](#share-a-collection).
+It indexes a directory (code, Markdown, PDFs and office documents, audio
 and video) and serves it over [MCP](https://modelcontextprotocol.io), the
 protocol Claude, Cursor and other AI clients use to reach tools and data. It is
 one Go binary with its state in `.dir2mcp/` next to your files. It runs fully
@@ -34,8 +36,9 @@ again from [`assets/demo/demo.tape`](assets/demo/demo.tape).
 ## Try it in two minutes
 
 ```bash
-brew tap dirstral/tap
-brew install dirstral/tap/dir2mcp   # the full name trusts only this formula
+brew tap elsefind/tap
+brew trust elsefind/tap         # Homebrew 6 and later
+brew install elsefind/tap/dir2mcp
 cd ~/notes                      # any folder you want to ask about
 ```
 
@@ -130,6 +133,17 @@ the reason. `dir2mcp down` stops the server; `up` resumes incrementally.
   topics of each recording with their times (off by default; see
   [configuration](docs/configuration.md#media-synopsis-mediasynopsis)).
 
+## Share a collection
+
+An opt-in [search share](docs/configuration.md#search-shares-v1) lets a
+publisher authorize named consumers to search approved material. Each grant
+has an expiry, request quotas and a disclosure budget.
+
+The [Elsefind CLI](https://github.com/elsefind/elsefind-cli/tree/main#federated-search)
+sends one query to the publishers you select and combines the permitted
+excerpts with their citations. Each publisher runs `dir2mcp` and keeps its
+own index. The MCP tool name remains `dirstral_search_share` for compatibility.
+
 ## Connect a client
 
 Run these in the folder that `dir2mcp up` serves:
@@ -148,12 +162,12 @@ removes it. Details: [connect an MCP client](docs/cli.md#connect-an-mcp-client).
 
 | Platform | How |
 |---|---|
-| macOS, Linux (Homebrew) | `brew tap dirstral/tap && brew install dirstral/tap/dir2mcp` |
-| With bundled docling | `brew install dirstral/tap/dir2mcp-full` (about 6.3 GB) |
-| Docker | `docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/corpus:ro" -v dir2mcp-state:/state ghcr.io/dirstral/dir2mcp` |
-| Nix | `nix run github:dirstral/dir2mcp -- version` |
-| Windows | zip from [Releases](https://github.com/dirstral/dir2mcp/releases); read the [Windows limits](docs/install.md#windows) |
-| From source | `git clone --recurse-submodules https://github.com/dirstral/dir2mcp && cd dir2mcp && make build` (Go 1.26.11+) |
+| macOS, Linux (Homebrew) | [Set up the Elsefind tap](docs/install.md) and run `brew install elsefind/tap/dir2mcp` |
+| With bundled docling | `brew install elsefind/tap/dir2mcp-full` (about 6.3 GB) |
+| Docker | `docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/corpus:ro" -v dir2mcp-state:/state ghcr.io/elsefind/dir2mcp` |
+| Nix | `nix run github:elsefind/dir2mcp -- version` |
+| Windows | zip from [Releases](https://github.com/elsefind/dir2mcp/releases); read the [Windows limits](docs/install.md#windows) |
+| From source | `git clone --recurse-submodules https://github.com/elsefind/dir2mcp && cd dir2mcp && make build` (Go 1.26.12+) |
 
 [docs/install.md](docs/install.md) has the lean and full tracks, the Nix
 service modules and the Windows details.
@@ -239,14 +253,14 @@ Guides in this repo:
 - [State machines](docs/state-machines.md): document status and chunk
   embedding status, generated from the code
 
-The normative specification lives in the
-[`dirstral-spec`](https://github.com/dirstral/dirstral-spec) submodule:
-[SPEC](https://github.com/dirstral/dirstral-spec/blob/main/docs/SPEC.md), [VISION](https://github.com/dirstral/dirstral-spec/blob/main/docs/VISION.md),
-[ECOSYSTEM](https://github.com/dirstral/dirstral-spec/blob/main/docs/ECOSYSTEM.md), and the
-[compatibility matrix](https://github.com/dirstral/dirstral-spec/blob/main/spec/versioning.md).
-[`dirstral-conformance`](https://github.com/dirstral/dirstral-conformance) is a
-black-box conformance suite for any server that claims the spec, and
-[`dirstral-cli`](https://github.com/dirstral/dirstral-cli) is a terminal client.
+The [Elsefind specification](https://github.com/elsefind/elsefind-spec) is
+pinned in the `dirstral-spec` submodule. See the
+[SPEC](https://github.com/elsefind/elsefind-spec/blob/main/docs/SPEC.md), [VISION](https://github.com/elsefind/elsefind-spec/blob/main/docs/VISION.md),
+[ECOSYSTEM](https://github.com/elsefind/elsefind-spec/blob/main/docs/ECOSYSTEM.md), and the
+[compatibility matrix](https://github.com/elsefind/elsefind-spec/blob/main/spec/versioning.md).
+The [Elsefind conformance suite](https://github.com/elsefind/elsefind-conformance)
+tests servers against the specification. The
+[Elsefind CLI](https://github.com/elsefind/elsefind-cli) is the terminal client.
 
 ## Development
 

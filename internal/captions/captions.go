@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // DefaultPrompt is the prompt of SPEC §8.11.3. It is domain-neutral and names
@@ -67,17 +67,24 @@ type Identity struct {
 	ImageHeight     int     `json:"image_height"`
 	MaxImages       int     `json:"max_images"`
 	MaxKeyframeGapS float64 `json:"max_keyframe_gap_s"`
+	// MaxOutputTokens is media.captions.max_output_tokens, only when it is set
+	// (4096 included); zero, and so absent from the JSON, when it is unset.
+	// Thus an identity recorded before the key existed stays equal (SPEC
+	// §8.11.5).
+	MaxOutputTokens int `json:"max_output_tokens,omitempty"`
 }
 
 // NewIdentity builds the caption identity from the vision profile and the
-// caption and shot settings.
-func NewIdentity(p provider.Profile, prompt string, imageHeight, maxImages int, maxKeyframeGapS float64) Identity {
+// caption and shot settings. maxOutputTokens is the configured cap of one
+// request, or zero when the key is unset; zero adds no field.
+func NewIdentity(p provider.Profile, prompt string, imageHeight, maxImages int, maxKeyframeGapS float64, maxOutputTokens int) Identity {
 	return Identity{
 		Vision:          provider.VisionIdentity(p),
 		PromptSHA256:    PromptSHA256(prompt),
 		ImageHeight:     imageHeight,
 		MaxImages:       maxImages,
 		MaxKeyframeGapS: maxKeyframeGapS,
+		MaxOutputTokens: max(maxOutputTokens, 0),
 	}
 }
 

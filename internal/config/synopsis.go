@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // writeSynopsisKeys writes the media.synopsis keys of the config snapshot

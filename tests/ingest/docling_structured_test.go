@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // requireDoclingIntegration gates the extractor tests that shell out to an

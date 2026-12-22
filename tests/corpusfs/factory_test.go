@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // TestNew_LocalKindReturnsLocalFS asserts the default and explicit local/nfs

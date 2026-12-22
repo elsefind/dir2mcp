@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/subtitle"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/subtitle"
 )
 
 // SPEC §8.6.3 (0.87.0), "Translated cues follow the source speech": these tests

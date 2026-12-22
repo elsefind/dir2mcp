@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // fakeClaudeScript is a stand-in for the `claude` CLI. It keeps one file per

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // SPEC §8.12.1 (spec 0.106.0): the media.onscreen_text keys, their defaults

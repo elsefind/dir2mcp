@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // TestDaemonReadinessTimeoutExceedsDoclingProbe guards the ordering invariant

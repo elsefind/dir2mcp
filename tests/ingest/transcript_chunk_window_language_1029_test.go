@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // SPEC §8.2.2 adds a fourth close rule to the §8.6.1 transcript chunk window: a

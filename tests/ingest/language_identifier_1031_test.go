@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/quality"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/quality"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // SPEC §8.2.3 (dirstral-spec 0.72.0), dir2mcp #1031. A decoder's own language

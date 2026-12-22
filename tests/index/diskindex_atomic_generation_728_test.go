@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/index/diskindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/index/diskindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // #728: the disk backend persisted the segment and its embed-identity sidecar as

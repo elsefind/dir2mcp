@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/onscreen"
-	"github.com/dirstral/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/onscreen"
+	"github.com/elsefind/dir2mcp/internal/shots"
 )
 
 // SPEC §8.13.3 (spec 0.108.0): the synopsis input holds the on-screen text of

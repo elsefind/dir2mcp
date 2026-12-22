@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dirstral/dir2mcp/internal/latechunk"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/latechunk"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // lateChunkBatch is the late-chunking state of ONE embed batch (SPEC 8.1.9,

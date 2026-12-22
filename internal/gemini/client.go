@@ -38,9 +38,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/providerhttp"
-	"github.com/dirstral/dir2mcp/internal/usage"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/providerhttp"
+	"github.com/elsefind/dir2mcp/internal/usage"
 )
 
 const (
@@ -672,6 +672,9 @@ type geminiGenerationConfig struct {
 	SpeechConfig       *geminiSpeechConfig `json:"speechConfig,omitempty"`
 	// Temperature is nil when the request leaves sampling to the provider.
 	Temperature *float64 `json:"temperature,omitempty"`
+	// MaxOutputTokens caps the answer of a vision request (SPEC §8.1.10). It
+	// is set only for a per-call cap; zero leaves the model's own limit.
+	MaxOutputTokens int `json:"maxOutputTokens,omitempty"`
 }
 
 type geminiGenerateRequest struct {

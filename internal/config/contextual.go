@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // Contextual-retrieval constants (SPEC §8.1.8/§16.2, issue #330).
@@ -232,6 +232,10 @@ func (cfg Config) ContextualBinding() ContextualBinding {
 		MaxTokens:     binding.MaxTokens,
 		PromptVersion: binding.PromptVersion,
 		Prompt:        prompt,
+		// SPEC §8.1.11: the effort joins the token only when it is set, the
+		// allowance only when it is above 0.
+		ReasoningEffort: prof.ChatReasoningEffort,
+		ReasoningTokens: prof.ChatReasoningTokens,
 	})
 	return binding
 }

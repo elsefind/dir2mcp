@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/provider"
 )
 
 // TestSTTLanguageCoverage_566 pins the declared STT language-coverage helper

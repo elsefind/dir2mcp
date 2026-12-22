@@ -3,7 +3,7 @@ package conformance
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/config"
 )
 
 // kSchemaTools are the five tools whose input schema advertises k (SPEC §9.1

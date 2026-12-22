@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/statefs"
 )
 
 // WriteFileAtomic publishes a cache entry only after the complete write. A

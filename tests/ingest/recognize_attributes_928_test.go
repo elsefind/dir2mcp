@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // SPEC §9.10 (spec 0.59.0, design 0006): an annotation MAY carry flat

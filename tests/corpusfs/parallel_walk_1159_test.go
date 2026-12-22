@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // SPEC §7.1 (0.94.0), issue #1159: ingest.discovery_workers lets the LocalFS

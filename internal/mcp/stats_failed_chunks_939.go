@@ -3,8 +3,8 @@ package mcp
 import (
 	"sort"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // failedChunksForStats builds the SPEC §15.6 `indexing.failed_chunks` object:

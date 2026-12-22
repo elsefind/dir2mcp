@@ -3,7 +3,7 @@ package ingest
 import (
 	"sort"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // TranscriptCoverage and CoverageRange are the §8.6.13 coverage record. They

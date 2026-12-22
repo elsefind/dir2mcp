@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/promptfence"
-	"github.com/dirstral/dir2mcp/internal/statefs"
-	"github.com/dirstral/dir2mcp/internal/translit"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/promptfence"
+	"github.com/elsefind/dir2mcp/internal/statefs"
+	"github.com/elsefind/dir2mcp/internal/translit"
 )
 
 // readOrComputeTranslation returns the source transcript translated into

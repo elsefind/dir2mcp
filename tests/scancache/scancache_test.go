@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
-	"github.com/dirstral/dir2mcp/internal/scancache"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/scancache"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 func TestSQLiteCache_StoreAndLookupRoundTrip(t *testing.T) {

@@ -20,8 +20,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/cli"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/cli"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // Spec 0.107.0 (bs-009 "TLS"): `up` serves TLS 1.3 only with the key exchange

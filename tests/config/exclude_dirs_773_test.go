@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // Issue #773 / SPEC §7.1: `ingest.exclude_dirs` replaces the directory ignore

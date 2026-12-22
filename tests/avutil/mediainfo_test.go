@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/avutil"
 )
 
 // TestParseMediaInfoFull pins decoding of a complete ffprobe -of json payload:

@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // SPEC §9.3, §9.9 to §9.11 (spec 0.108.0): a synopsis hit renders as a

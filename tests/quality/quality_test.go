@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/quality"
+	"github.com/elsefind/dir2mcp/internal/quality"
 )
 
 // cleanTranscript is a plausible, varied transcript that should pass every

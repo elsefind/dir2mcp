@@ -8,11 +8,12 @@ This page holds the full install options. The short path is in the
 Install `dir2mcp` via Homebrew tap:
 
 ```bash
-brew tap dirstral/tap
-brew install dirstral/tap/dir2mcp
+brew tap elsefind/tap
+brew trust elsefind/tap   # Homebrew 6 and later
+brew install elsefind/tap/dir2mcp
 ```
 
-Install by the full name `dirstral/tap/dir2mcp`. Recent Homebrew does not load formulae from an untrusted third-party tap, but an install by the full name trusts that one formula only ("Trusted formula dirstral/tap/dir2mcp"), so you do not need to trust the whole tap. If your Homebrew still refuses the formula as untrusted, run `brew trust --formula dirstral/tap/dir2mcp` and install again. Older Homebrew has no trust check and installs it directly.
+On Homebrew 6 and later, review the [Elsefind tap](https://github.com/elsefind/homebrew-tap) before trusting it. Homebrew can load both formulas during installation, so trusting just one can leave the other blocked. Skip the trust step on older versions without the command.
 
 Then verify:
 
@@ -26,14 +27,14 @@ dir2mcp ships in two Homebrew formulas that install the **same binary** but diff
 
 | Track | Install | docling | Footprint | Pick when |
 |---|---|---|---|---|
-| **Lean** (default) | `brew install dirstral/tap/dir2mcp` | **Not bundled** — bring your own | installs in ~seconds (only `libcap` + `bubblewrap`) | You already have `docling`, run a `docling-serve` container, extract via Mistral OCR, or index docling-free corpora |
-| **Full** | `brew install dirstral/tap/dir2mcp-full` | **Bundled** (docling runtime included) | ≈ 6.3 GB installed / ~3 min build | You want local structured PDF/image extraction with zero extra setup |
+| **Lean** (default) | `brew install elsefind/tap/dir2mcp` | **Not bundled** — bring your own | installs in ~seconds (only `libcap` + `bubblewrap`) | You already have `docling`, run a `docling-serve` container, extract via Mistral OCR, or index docling-free corpora |
+| **Full** | `brew install elsefind/tap/dir2mcp-full` | **Bundled** (docling runtime included) | ≈ 6.3 GB installed / ~3 min build | You want local structured PDF/image extraction with zero extra setup |
 
 The two formulas install the **same binary**, so they are mutually exclusive — both provide a `dir2mcp` runtime and Homebrew refuses to have both linked at once. To **switch tracks**, first unlink (or uninstall) the currently-installed one:
 
 ```bash
 brew unlink dir2mcp        # or: brew uninstall dir2mcp
-brew install dirstral/tap/dir2mcp-full
+brew install elsefind/tap/dir2mcp-full
 ```
 
 **Full footprint:** the full formula bundles a Python 3.12 venv with docling, torch/torchvision, scipy, and shapely, pulling a large dependency chain (llvm, rust, python, openssl, …). Measured at ≈ 6.3 GB installed (~39k files) and ~3 min to build on Linux x86_64 (Homebrew 6.0.6); macOS and prebuilt-bottle installs will differ. The lean formula, by contrast, installs in seconds with only `libcap` + `bubblewrap`.
@@ -47,7 +48,7 @@ Each release publishes a multi-arch image (linux/amd64, linux/arm64):
 ```bash
 docker run --rm -p 127.0.0.1:8080:8080 \
   -v "$PWD:/corpus:ro" -v dir2mcp-state:/state \
-  ghcr.io/dirstral/dir2mcp:latest
+  ghcr.io/elsefind/dir2mcp:latest
 ```
 
 The container serves `http://localhost:8080/mcp` with bearer-token auth, on the
@@ -80,13 +81,13 @@ turns the pandoc and libreoffice engines off, also when both packages are instal
 A [Nix flake](../flake.nix) packages the **lean** `dir2mcp` binary for `x86_64`/`aarch64` on both Linux and macOS. Run it without installing:
 
 ```bash
-nix run github:dirstral/dir2mcp -- version
+nix run github:elsefind/dir2mcp -- version
 ```
 
 Or add it to a profile:
 
 ```bash
-nix profile install github:dirstral/dir2mcp
+nix profile install github:elsefind/dir2mcp
 ```
 
 The flake builds the lean binary only (no bundled docling runtime); for batteries-included structured extraction, use the `dir2mcp-full` Homebrew formula or the docling-full container. A `devShells.default` with the Go toolchain is also exposed (`nix develop`). The flake also exposes `overlays.default` (adds `pkgs.dir2mcp` to any nixpkgs), plus `darwinModules.default` and `homeManagerModules.default` for the declarative service below.
@@ -99,7 +100,7 @@ Add the input and the module to your config. **nix-darwin:**
 
 ```nix
 {
-  inputs.dir2mcp.url = "github:dirstral/dir2mcp";
+  inputs.dir2mcp.url = "github:elsefind/dir2mcp";
 
   # in your darwinConfiguration modules list:
   modules = [
@@ -122,7 +123,7 @@ Add the input and the module to your config. **nix-darwin:**
 
 ```nix
 {
-  inputs.dir2mcp.url = "github:dirstral/dir2mcp";
+  inputs.dir2mcp.url = "github:elsefind/dir2mcp";
 
   # in your homeConfiguration modules list:
   modules = [
@@ -143,7 +144,7 @@ Optional knobs: `stateDir`, `listen`, `extraArgs` (e.g. `[ "--public" "--auth" "
 ### Windows
 
 Each release has a Windows zip for amd64 and arm64 on the
-[Releases](https://github.com/dirstral/dir2mcp/releases) page. There is no Scoop
+[Releases](https://github.com/elsefind/dir2mcp/releases) page. There is no Scoop
 or winget package yet.
 
 1. Download `dir2mcp_<version>_windows_amd64.zip` (or `_windows_arm64.zip`).
@@ -218,13 +219,26 @@ Limits on Windows:
 Build-from-source remains available as an alternative:
 
 ```bash
-git clone --recurse-submodules https://github.com/Dirstral/dir2mcp
+git clone --recurse-submodules https://github.com/elsefind/dir2mcp
 cd dir2mcp
 make build
 ```
 
-> **Existing clones:** run `git submodule update --init --recursive` to fetch the `dirstral-spec` submodule.
-> To update the spec to the latest pinned version: `git submodule update --remote dirstral-spec`.
+### Existing checkouts
+
+The server executable is still `dir2mcp`. If your checkout uses the old
+Dirstral origin, update that remote and sync the submodule URL after pulling
+the migration. If you use a fork, apply these steps to your upstream remote.
+
+```bash
+git remote set-url origin https://github.com/elsefind/dir2mcp.git
+git pull --ff-only
+git submodule sync --recursive
+git submodule update --init --recursive
+```
+
+The local `dirstral-spec` directory keeps its name and checks out the
+revision pinned by this server. Your index and configuration stay in place.
 
 ## Runtime Prerequisites (By Scenario)
 
@@ -269,12 +283,12 @@ for the per-file time limit (`ingest.libreoffice.timeout_sec`).
 ## Build from source
 
 The [two-minute path](../README.md#try-it-in-two-minutes) uses the Homebrew build. To build
-it yourself you need Go 1.26.11 or later ([go.dev/dl](https://go.dev/dl/)) and `make`.
+it yourself you need Go 1.26.12 or later ([go.dev/dl](https://go.dev/dl/)) and `make`.
 An older Go 1.26 downloads the right toolchain by itself, unless you set
 `GOTOOLCHAIN=local`.
 
 ```bash
-git clone https://github.com/Dirstral/dir2mcp
+git clone https://github.com/elsefind/dir2mcp
 cd dir2mcp
 cp .env.example .env        # optional: provider keys (or use a local .dir2mcp.yaml)
 # optional: create `.env.local` for local overrides

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/avutil"
 )
 
 // TestExtractSegmentURL_RequiresHTTPURL pins the URL guard (issue #243):

@@ -808,7 +808,7 @@ vs. flat `page` spans). Suggested phases:
    before indexing. With a `disabled` extractor, each PDF or image is recorded
    as skipped (or as an error under `strict`) and named in the Coverage report;
    its text is not indexed.
-2. **Pilot docling on one host.** Either `brew install dirstral/tap/dir2mcp-full`
+2. **Pilot docling on one host.** Either `brew install elsefind/tap/dir2mcp-full`
    (bundled, version-locked runtime) **or** install your own `docling` on
    `PATH`. Leave `extractor: auto`: docling is now preferred automatically and
    the banner should read `OCR: docling (...)`. Re-index a sample and spot-check
@@ -861,6 +861,18 @@ Rules:
   language or silently suppress STT.
 - An extra dotted segment does not bind (`clip.notes.en.vtt`), and neither does
   the media's own extension (`clip.mp4.vtt`).
+- **A sidecar transcript lasts only as long as its sidecar.** Remove or rename
+  a sidecar, and the next scan uses another matching sidecar or falls back to
+  STT when configured. Without either source, the scan produces no replacement
+  transcript. The transcript taken from the removed
+  sidecar is retired with its chunks and its summary, also when STT then hears
+  no speech and the media is recorded `no_speech`. If a discovered sidecar
+  cannot be read, the scan keeps the previous transcripts and retries the
+  document on the next scan. With `media.sidecars.enabled: false`, ordinary
+  scans skip sidecar removal checks. The first scan after re-enabling checks
+  retained transcripts even when the media bytes are unchanged. A forced STT
+  reindex retires prior sidecar transcripts, their chunks and their summaries
+  even when sidecar ingestion is disabled.
 
 **Rendition-suffixed media** (`episode_1080p.mp4`, `episode_720p.mp4`) carries a
 suffix the sidecar usually does not (`episode.ru.vtt`). Set
@@ -1221,6 +1233,13 @@ a reindex against a faulty backend must not erase a whole corpus (SPEC §8.9.4).
 
 ### Shot detection and keyframes
 
+Silent videos, including footage with no audio track, can still be searched.
+Shot detection runs for a video skipped solely because of `no_speech`.
+When captions or on-screen text produce searchable chunks, the document
+becomes `ok`. The stored silence verdict still applies to transcript requests.
+Shots and face boxes alone leave the video skipped. Other skipped videos and
+withheld files stay out of these passes.
+
 Shot detection (SPEC §8.10) finds where a video cuts from one camera take to the
 next. It is off by default. Shots are structure, not text: they add no search
 results of their own. Later per-shot steps (captions, on-screen text) read them.
@@ -1322,6 +1341,7 @@ media:
     # prompt: "..."               # unset = the default prompt below
     image_height: 720             # keyframe height sent; a smaller video is never scaled up
     max_images: 1                 # keyframes in one request, 1 to 8
+    # max_output_tokens: 512      # answer cap of one request, at least 64; unset = 4096 (no cap for gemini)
 ```
 
 - **One request for each shot.** The request holds the prompt and up to
@@ -1329,6 +1349,15 @@ media:
   middle keyframe is sent. A local Qwen-VL server often accepts only one image
   in a request: keep `max_images: 1` unless you configured the server to accept
   that many images of `image_height` pixels.
+- **The answer cap.** `max_output_tokens` is the largest answer of one request,
+  in tokens. Unset, a request asks for 4096 output tokens (kinds `openai` and
+  `anthropic`) or sends no cap (kind `gemini`), as earlier versions did. A set
+  value is sent for every kind, and it must be at least 64. A local vision
+  server with a small context (for example vLLM with `--max-model-len 4096`)
+  counts the cap against that context and rejects every request with 400, so
+  set the key below the context, for example to 512. A caption answer is
+  short, so a few hundred tokens are enough for the default prompt. An answer
+  that stops at the cap is cut: it is a failure of the shot, not a caption.
 - **The default prompt** asks for one JSON object:
 
   ```text
@@ -1350,10 +1379,15 @@ media:
   In the YAML file write a custom prompt on one line, in double quotes, with
   `\n` for a line break. A prompt that is set but empty is `CONFIG_INVALID`.
 - **Cost.** Each answer is stored under the caption identity: the vision
-  provider, its `base_url` and model, the prompt, `image_height`, `max_images`
-  and `media.shots.max_keyframe_gap_s`. A change to any of them requests every
-  shot of the corpus again. On a large archive that is one vision request for
-  each shot, so settle the prompt on a sample of the corpus first.
+  provider, its `base_url` and model, the prompt, `image_height`, `max_images`,
+  `media.shots.max_keyframe_gap_s`, and `max_output_tokens` when it is set
+  (4096 included). After a change to any of them, every shot that has no
+  stored answer under the new identity is requested again; on a corpus that
+  was never captioned with these values, that is every shot. On a large
+  archive that is one vision request for each shot, so settle the prompt on a
+  sample of the corpus first. An answer stored by an
+  earlier version can be one that stopped at its cap; to request every shot
+  again under the rule for cut answers, set `max_output_tokens`.
 - **Its own step.** Captions run at the end of each scan, after shot detection.
   Turning them on for an indexed corpus captions the shots of every video
   without reprocessing anything else. A stored answer is never requested again,
@@ -1364,7 +1398,7 @@ media:
   and records `CAPTIONS_FAILED` in the run manifest. The document keeps its
   status, and the next scan requests only the failed shots. An authentication
   error or a 401, 403 or 404 response stops captions for the rest of the scan.
-  So do 10 responses of 400 in a row.
+  So do 10 responses of 400 or cut answers in a row.
 - **Changed media.** When a video's content changes, its captions are retired,
   also while captions are off. Search never returns a caption of content that
   is gone.
@@ -1695,14 +1729,14 @@ stt_provider: whisper
 - **Capability mapping** (which route serves each capability, spec §8.5): embed → `POST {base_url}/v1/embeddings`; chat → `/v1/chat/completions`; STT → `/v1/audio/transcriptions` (endpoint-dependent, validated at first use). **OCR has no OpenAI analog** — bind it only to a `kind: mistral` `/v1/ocr` endpoint (or use [docling-serve](#docling-extraction-over-http-docling-serve)); binding `model.ocr.provider` to a `kind: openai` profile is rejected as `CONFIG_INVALID`.
 - **`base_url` shape differs by kind:** a `kind: openai` `base_url` already includes `/v1`; a `kind: mistral` OCR `base_url` and a `kind: whisper` STT `base_url` are the **host root** (the client appends `/v1/ocr` and `/v1/audio/transcriptions` respectively). The whisper client tolerates a stray trailing `/v1` and will not double it.
 - No shipped self-hosted defaults — you must declare the profile and bind it explicitly; nothing silently auto-selects a self-hosted endpoint.
-- **Long recordings are transcribed in windows.** A recording that fits goes to STT in ONE request. When its extracted audio is over the provider's per-request payload cap, or the recording runs longer than 10 minutes, dir2mcp cuts the audio into overlapping ~10-minute windows with ffmpeg, transcribes each window, and merges them back into one transcript with absolute timestamps (a window is shortened further when a 10-minute slice would not fit the cap). A window that fails is skipped with a warning, so a 3-hour file loses a window instead of the whole document; the document fails only when every window fails. **A windowed transcript records what it covers.** Its representation carries a `coverage` object in `meta_json` (windows attempted, windows decoded, and the decoded millisecond ranges), so a recording that decoded one window of eight is no longer indistinguishable from a complete transcript, and a partial one is announced in the log rather than indexed in silence. `media.stt.min_coverage` (default `0`, the floor off) plus `media.stt.on_partial_transcript` (`warn|skip`, default `warn`) let an operator refuse a transcript that covers too little: under `skip` the transcript is dropped instead of answering "nothing found" for audio it never heard, and an item with no other searchable representation is recorded as `status=skipped` with `skip_reason=transcript_partial` (one that still has direct media chunks stays indexed through those). The cap is the client's: `media.stt.max_payload_mb` for a `kind: whisper` endpoint (default 50 MB), 20 MB for Voxtral on a `kind: mistral` endpoint. Each request gets a timeout sized to the audio it carries: 10x the audio duration, never below 120 s, so a 10-minute window is waited out for 100 minutes rather than cut off at a constant. A cut-off request is NOT retried, because the server keeps decoding after the client hangs up and a retry would only queue a second decode of the same audio. `media.stt.request_timeout_sec` overrides that rule outright, up or down. Windowing needs `ffmpeg` and `ffprobe` on PATH; without them a long file is still sent in one request, and a provider that refuses it says so in the log. **The corpus says how much it never heard.** `dir2mcp up` prints a Speech coverage section once the server reports ready (on the daemon path too, which is the default on a terminal; a run that returns while the daemon is still starting prints no coverage, because the record it would report on is not built yet), and `dir2mcp doctor` answers a `transcript_coverage` check, when the record holds transcripts whose coverage does not state completeness: how many, and how much audio of how much was decoded. The default matters here. `on_partial_transcript` defaults to `warn`, which keeps the partial transcript and leaves the document `status=ok`, so the shortfall reaches no other report: skip reasons see only the `skip` path, and the extraction verdict is about formats. A corpus can be 100% indexed, report no skips and no errors, and still be missing hours of speech. `doctor` states a clean corpus positively, because an omitted line and a clean corpus read the same. `doctor` also names how many transcripts say NOTHING about their coverage. A single-request decode records none, and neither does any transcript indexed before dir2mcp recorded coverage, so without that number a corpus with no records at all would read exactly like one that is whole. It stays an `ok`, because an unknown is not a known defect. That count is a `doctor` line only: the `up` banner prints a Speech coverage section when a transcript records an INCOMPLETE decode, and stays silent otherwise, so a corpus whose transcripts merely assert nothing produces no banner section. A permanent line on every start is one an operator learns to skip; `doctor` is the surface that is asked. The report names the STT provider and model recorded on the transcript, never an endpoint, because the record does not hold which endpoint served a window. It also names the action that repairs them: `dir2mcp reindex --redecode-partial-transcripts` ignores the cached transcript of exactly those recordings, so they reach the provider again. A plain reindex re-decodes nothing here, because the transcript cache is keyed on the media bytes and the provider/model and repairing an endpoint changes neither. The flag is scoped on purpose: clearing the whole cache would re-decode a corpus that is mostly fine, which on an archive is hours of GPU time.
+- **Long recordings are transcribed in windows.** A recording that fits goes to STT in ONE request. When its extracted audio is over the provider's per-request payload cap, or the recording runs longer than 10 minutes, dir2mcp cuts the audio into overlapping ~10-minute windows with ffmpeg, transcribes each window, and merges them back into one transcript with absolute timestamps (a window is shortened further when a 10-minute slice would not fit the cap). A window that fails is skipped with a warning, so a 3-hour file loses a window instead of the whole document; the document fails only when every window fails. **A windowed transcript records what it covers.** Its representation carries a `coverage` object in `meta_json` (windows attempted, windows decoded, and the decoded millisecond ranges), so a recording that decoded one window of eight is no longer indistinguishable from a complete transcript, and a partial one is announced in the log rather than indexed in silence. `media.stt.min_coverage` (default `0`, the floor off) plus `media.stt.on_partial_transcript` (`warn|skip`, default `warn`) let an operator refuse a transcript that covers too little: under `skip` the transcript is dropped instead of answering "nothing found" for audio it never heard, and an item with no other searchable representation is recorded as `status=skipped` with `skip_reason=transcript_partial` (one that still has direct media chunks stays indexed through those). The cap is the client's: `media.stt.max_payload_mb` for a `kind: whisper` endpoint (default 50 MB), 20 MB for Voxtral on a `kind: mistral` endpoint. Each request gets a timeout sized to the audio it carries: 10x the audio duration, never below 120 s, so a 10-minute window is waited out for 100 minutes rather than cut off at a constant. A cut-off request is NOT retried, because the server keeps decoding after the client hangs up and a retry would only queue a second decode of the same audio. `media.stt.request_timeout_sec` overrides that rule outright, up or down. Windowing needs `ffmpeg` and `ffprobe` on PATH; without them a long file is still sent in one request, and a provider that refuses it says so in the log. **The corpus says how much it never heard.** `dir2mcp up` prints a Speech coverage section once the server reports ready (on the daemon path too, which is the default on a terminal; a run that returns while the daemon is still starting prints no coverage, because the record it would report on is not built yet), and `dir2mcp doctor` answers a `transcript_coverage` check, when the record holds transcripts whose coverage does not state completeness: how many, and how much audio of how much was decoded. The default matters here. `on_partial_transcript` defaults to `warn`, which keeps the partial transcript and leaves the document `status=ok`, so the shortfall reaches no other report: skip reasons see only the `skip` path, and the extraction verdict is about formats. A corpus can be 100% indexed, report no skips and no errors, and still be missing hours of speech. `doctor` states a clean corpus positively, because an omitted line and a clean corpus read the same. `doctor` also names how many transcripts say NOTHING about their coverage. A single-request decode records none, and neither does any transcript indexed before dir2mcp recorded coverage, so without that number a corpus with no records at all would read exactly like one that is whole. It stays an `ok`, because an unknown is not a known defect. That count is a `doctor` line only: the `up` banner prints a Speech coverage section when a transcript records an INCOMPLETE decode, and stays silent otherwise, so a corpus whose transcripts merely assert nothing produces no banner section. A permanent line on every start is one an operator learns to skip; `doctor` is the surface that is asked. The report names the STT profile and model that decoded the transcript (`decoded_by`, spec 8.2.4; for a transcript without it, the route with the model `language_routes` binds, each range's route under `language_scope: window`, else `provider`/`model`), never an endpoint, because the record does not hold which endpoint served a window. It also names the action that repairs them: `dir2mcp reindex --redecode-partial-transcripts` ignores the cached transcript of exactly those recordings, so they reach the provider again. A plain reindex re-decodes nothing here, because the transcript cache is keyed on the media bytes and the provider/model and repairing an endpoint changes neither. The flag is scoped on purpose: clearing the whole cache would re-decode a corpus that is mostly fine, which on an archive is hours of GPU time.
 - **Whisper translation of a long recording is windowed the same way** (spec 0.100.0, §8.6.2). Under `media.translate.engine: whisper` the English pass decodes the same audio as the transcription and on the same schedule: one request when the recording fits, otherwise the same overlapping ~10-minute windows, merged into one English track at absolute timestamps, each request with a timeout sized to its window. The log line is `windowed translate <path>: N/M windows decoded (window 600s, overlap 10s, duration …s)`. Before this, a recording whose audio was under the payload cap went to the translate task in ONE request however long it was, and a 70-minute broadcast timed out (`whisper-translate …: WHISPER_FAILED: transcription request timed out after 2m0s`) on every scan, leaving it with no English track. A window that fails is skipped with a warning, as in a transcription, and the partial English track is indexed for that run, but only a complete translation is cached: a track with a failed window is logged (`whisper-translate <path>: N of M windows failed; the partial English track is indexed but not cached, so the next run translates it again`), stored with `translation_incomplete: true` in its `meta_json`, and translated again on the next scan until every window decodes. When every window fails, the translation failed: nothing is cached or indexed and the next scan translates again. (The retry is the `media.batch.two_phase` derivation pass, which re-reads any recording without a complete English track; a single-pass run translates again when it next processes the document.) `media.translate.whisper_window_sec` can only narrow the window (to bound timestamp drift); a value over 600 no longer widens a request past the transcription window. A windowed English track records no `coverage` object; the source transcript's `coverage` is the record of what the recording's audio decoded.
 - **Silence is an outcome, not an error** (spec 0.98.0, §8.6.6). When the STT provider answers and hears no speech (an empty transcript for the whole recording), or an audio or video file has no audio track, and the file has no other representation (no sidecar, no direct media chunks, no recognition annotations), it is recorded as `status=skipped` with `skip_reason=no_speech`, not as an error. The empty transcript is cached like any transcript (keyed on the media bytes and the STT identity), so a later scan does not send the file to STT. The file is transcribed anew when its bytes, the STT provider/model or the `media.stt.tracks` selection change, under `--force`, and, when the silence came from a route-fallback decode (`media.stt.language_providers`), whenever that fallback is due for a retry: under `media.stt.on_route_error: fail`, once `media.stt.route_retry_after` has elapsed, or when the default profile changed. A silent member of an unchanged archive follows the same rules. A provider failure (no answer, a timeout, a non-success response, an undecodable body) is still `status=error` and is retried on the next scan, and so is a windowed decode whose answering windows heard nothing while the others failed: that empty result is not cached. A windowed decode that missed or refused windows follows `media.stt.min_coverage` and the language rules below, not this one. With speech-to-text off nothing was asked, so a video with no other representation stays the `status=error` "no representation" diagnostic.
 - **The details of a recording with no speech** (spec 0.99.0). A no-speech result is a well-formed STT response with empty text and no segment that holds text (`{"text":"","segments":[]}`): the `kind: whisper`, `kind: mistral` (Voxtral), `kind: gemini` and ElevenLabs adapters return it as an empty transcript. A body that names neither a text nor a segments field, or has one of the wrong type (a null text, a segments object), is malformed and stays an error. A segment that has a `start` or an `end` but no `text` key is malformed too. A segment with `"text":""`, and a segment with no time field and no text (`{"id":0}`), are well-formed. A response that carries timed words (a top-level `words` array, or a `words` array inside a segment, with at least one entry) but no text is malformed: `{"text":" ","words":[{"word":"hello","start":0,"end":1}]}` is a provider error, not a no-speech result. An empty `words` array is well-formed. A `words` field that is present and not an array is malformed; `"words": null` counts as an absent field. For Gemini (`kind: gemini`), empty or whitespace-only generated text is a no-speech result; a response with no candidate, or with a candidate that has no content, stays an error, and so does a candidate with no text, or with only whitespace, that did not finish (a `finishReason` other than `STOP`, or none). A decode window with no speech counts as decoded, and the quality gate's low-density check leaves it out of the duration. When one window failed (a transport or provider failure, or a split window that lost a piece) and every other window holds no speech, the recording is an error and is retried, because the failed window can hold speech. Under `language_scope: window`, a window that the quality gate refused counts as a failed window in this rule: when every window holds no speech or was refused by the gate, and at least one was refused, the recording is `TRANSCRIBE_FAILED`, not `no_speech`. A window with no speech is not gated. When a refusal is for the language (`on_uncovered_language: skip`), the recording is a `language_uncovered` skip. A failed window takes precedence over that skip: when at least one window failed and no window decoded to text, the recording is an error and is retried. `no_speech` applies only when every window holds no speech. Under `language_scope: window`, a no-speech window adds no language. With a pin (`media.language` or `stt_language`) the window records the pinned language. With no pin it has no language and does not change the continuity state: a following window with no confident language inherits the last language resolved before the no-speech window and stays on that route. The language identifier is not asked about a window that holds no speech. A fallback window with no speech in a recording that has transcript text keeps its `fallback_from` entry and follows the window retry. dir2mcp decodes only the selected audio tracks (`media.stt.tracks`), so `no_speech` says that no selected track holds speech. A no-speech track is not a failed track. When at least one selected track failed and every other selected track holds no speech, the document is an error and is retried. When every selected track holds no speech and the document has another searchable representation (direct media chunks, recognition), it stays `status=ok`; a change of the STT derivation identity makes the next scan decode such a track again. A track that failed with a transport or provider error, in a document that stays `ok` because another selected track produced a transcript, is retried on the next run: the document is processed again, also with an unchanged file, until that track produces a transcript or a no-speech result. The tracks that succeeded are read from the transcript cache. A track that the quality gate refused is not retried this way, because its decode is stored. Subtitle files that write-back (`media.subtitles.emit`) wrote for the recording in an earlier run stay on disk, and dir2mcp still owns them. When a no-speech result retires an earlier transcript, dir2mcp also retires its chunks, its translations and the summaries derived from it. `dir2mcp_open_file` on a document skipped as `no_speech` returns the non-retryable `MEDIA_NO_TEXT` for every span kind, never `OCR_NOT_READY` and never empty content. The same holds for a document that stays `ok` through another representation after every selected track held no speech: a call that would return the transcript returns `MEDIA_NO_TEXT`, and a call that another representation answers is answered from it. A language identifier (`media.stt.language_identifier`) that hears no speech and reports no language gives no identification: the item decodes on the default profile (an empty text that reports a language is still a signal).
 - **One leading passage does not decide the language of a recording.** With no pin, a transcript records the language a text detector finds in it (`language_source: detected`, spec 8.8). A long text is not read from its start only: the detector reads up to five samples spread over the whole text, skips a sample with too few letters or a confidence below the floor, and takes a confidence-weighted vote. So a first decode window that holds a jingle, an intro or music in another language does not make the whole recording that language. The decoder can still write that first window in the wrong language, because each window is decoded without a language hint; when the corpus has one known source language, pin it (a profile's `stt_language`) so every window is decoded in it.
 - **A window that opens in another language is decoded again.** With no pin, no identifier answer and the default `language_scope: item`, each decode window of a long recording is sent with no language hint, so the decoder picks the language from the start of the window. A window that opens with a jingle or an intro in another language can come out whole in that language, at a low confidence. After the recording's language is resolved (spec 8.8), a window that the decoder reported in another language below `media.stt.redecode_below` (default `0.5`), while another window reported the recording's language at or above that value, is decoded once more on the same profile and model with the recording's language as the request language (spec 8.6.13, 0.88.0). The second decode replaces the window only when it has text; when it fails or is empty, the first decode stays. A window is decoded again at most once. The transcript records each such window in `meta_json` as `redecoded_windows` (`start_ms`, `end_ms`, `first_language`, `first_confidence`, `language`, `replaced`), and records `redecode_rule: low-confidence` whenever the rule ran, so "checked, none qualified" differs from "not checked". The rule needs a decoder that reports a confidence (a `kind: whisper` server that returns `language_probability`) and a profile that takes a language hint; a window with no reported confidence does not qualify. `0` turns the rule off; a value outside `[0,1]` is `CONFIG_INVALID`. It does not apply under `language_scope: window`, where a language change between windows is the intended result. A pin (`media.language` or `stt_language`) still decodes every window in that one language, so a pinned corpus never needs the rule. The key does not join the derivation identity, so an upgrade does not decode stored transcripts again: a transcript indexed before this rule (it has no `redecode_rule`) is served as recorded. To repair an archive indexed before the rule, run `dir2mcp reindex --redecode-language-windows`. The rebuild then checks each cached transcript that has no `redecode_rule`. A stored transcript keeps no per-window decoder report, so the check reads the stored text: the spec 8.8 detector runs on the text of each window, and only a window whose text it assigns to another language than the recording's (at or above the detector's confidence floor) is a suspect. Text alone cannot tell a window the decoder wrote in the wrong language from a real passage in another language (questions in one language, answers in another), so the pass first probes a suspect window (spec 8.6.13, 0.89.0): it decodes one slice of at most `media.stt.language_probe_sec` (default 30 s) from the centre of the window, with no language hint. Only when the probe reports the recording's language at or above `redecode_below` is the window decoded again, with the recording's language as the request language, and its `redecoded_windows` entry names the probe result in `first_language` and `first_confidence`. A probe that reports another language or a lower confidence leaves the window as recorded. A probe that fails also leaves it as recorded, and the transcript gets no `redecode_rule`, so the next run checks it again. The other windows and the rest of the cache are not decoded again. Each checked transcript records `redecode_rule`, so a second run does no work. The flag refuses to run when no STT provider resolves, when that provider cannot take a language hint (only a `kind: whisper` profile can), when `redecode_below` is `0`, when `language_detection_enabled` is `false`, under `language_scope: window`, or with a pin, because such a run would repair nothing. `--redecode-partial-transcripts` does not reach these transcripts, because their coverage is complete.
 - **A recording that changes language inside itself can be decoded per window.** By default the source language is resolved ONCE per recording and the whole recording is routed on it (`media.stt.language_scope: item`, spec 8.2.1). A decoder committed to the wrong language does not fail: it emits the nearest language it knows, so the minority passages of an interview conducted in Russian and answered in Ukrainian come out in the wrong script, and the coverage floor cannot see it because the recording's language IS covered. `media.stt.language_scope: window` (spec 8.2.2) applies the same three steps per decode window instead: the language the decoder reports for the window identifies it (falling back to the text detector when the provider reports none), `media.stt.language_providers` routes the window, and a window whose language moves to another profile is decoded again on that profile, so the extra request is paid only for windows that actually move. A window whose report is below the confidence floor inherits the preceding window's language, so one misread window cannot flap the route. The honest-coverage floor runs per window too: under `on_uncovered_language: warn` an uncovered window is indexed and recorded `covered: false`; under `skip` only that window is refused, and the recording is a `language_uncovered` skip only when no window produced transcript text, at least one window was refused for its language and no window failed (the other windows can hold no speech). The transcript records the result in `coverage.languages` (which stretch resolved to which language, how, on which profile, covered or not) and `coverage.refused`, its representation language is the largest covered language by duration, a segment in another language records `language` on its span and its chunk, a segment from a window whose language could not be resolved records `und` so it is never filtered or answered as the recording's language, and a retrieval chunk never spans a language change. The §8.6.6 quality checks run per window too: a window that decodes to a repetition loop, gibberish or text off the script of its own resolved language is refused as `quality_gate` instead of reaching the transcript, and a recording whose every gated window fails that way is `TRANSCRIBE_FAILED` as a failed document-level gate is. A window with no speech is not gated, so this also holds when the other windows hold no speech (silence is not a defect: the empty and density checks stay document-level). The scope and route table join the transcript's derivation identity, so switching a corpus to `window` re-decodes it on the next run. A decoder's own language report is not calibrated for a language it covers badly (a Whisper-class decoder has reported Kyrgyz as Macedonian at full confidence), so `media.stt.language_identifier` (spec 8.2.3) can name an STT-capable profile used only for the language it reports; its answer outranks the decoder's, and a failed or unsure answer changes nothing. A `language_providers` value may also be an ordered list of candidates: a window one candidate decodes into a repetition loop (with the quality gate on), or into a language outside its declared coverage (under `on_uncovered_language: skip`), is decoded again by the next. A profile may carry `stt_validation` records of the operator's own measurements, and `media.stt.require_validation: true` keeps a candidate without one for the language out of the route. No model is trained or shipped: which model covers which language stays the operator's `stt_languages` declaration and `language_providers` route.
-- **A checkpoint per language, chosen before the recording is decoded.** A local whisper server selects its checkpoint by the `model` field of the request, so a per-language fine-tune is one `kind: whisper` profile per checkpoint (`stt_model` names it) and one `language_providers` entry per language; the default profile decodes every other language. Under the default `language_scope: item` the route needs the recording's language before transcription, which `media.stt.language_identifier` now gives it (spec 8.2.4): the identifier hears a centred probe of at most `language_probe_sec`, its answer selects the first eligible candidate for that language, and an answer that is empty, below the confidence floor, or an error leaves the recording on the default profile exactly as before. The transcript records `language_identifier`, `language_scope`, `language_routes` and, when the identifier answered, the language it heard (`language_source: detected`) and `route`, the profile that decoded; `provider`/`model` keep naming the default profile, and `language_routes` carries the model each route binds. `media.stt.on_route_error` (`fail|default`, default `fail`) says what a failing checkpoint does: `fail` keeps the failed window or recording; `default` decodes the same audio once more on the default profile and records the failed candidate (`route_fallback_from` on the transcript, `fallback_from` on the window's `coverage.languages` entry), never silently. A fallback transcript is provisional (spec 8.2.4, 0.82.0): it holds text from a model you did not choose for that language, so it is decoded again on its route. It records `route_fallback_at` (when the fallback text was decoded or last retried, RFC 3339 UTC) and `route_fallback_by` (the `<profile>|<model>` of the default profile that decoded it), and the transcript cache keeps both. Under `default` a fallback transcript is retried once it is older than `media.stt.route_retry_after` (a duration, default `24h`; `0` retries on every run; a negative value or one that is not a duration is `CONFIG_INVALID`; env `DIR2MCP_MEDIA_STT_ROUTE_RETRY_AFTER`). A retry decodes the recording once on its route (under `window` scope only the windows that fell back, spliced into the cached transcript in place; under `item` scope on the route for the recorded language, without asking the identifier again). When the route works, its text replaces the fallback text and the record goes. When it fails again, the cached fallback text stays, `route_fallback_at` moves to the retry time, and the default profile is not asked again. Under `fail` a cached fallback transcript is decoded again on every run: when the route still fails, the recording fails (`TRANSCRIBE_FAILED`) or the window becomes a failed window, and the fallback text leaves the index. The cache keeps that text, and a dropped window is recorded on the transcript (`route_fallback_dropped`), so the recording is decoded again on the next run: a repaired checkpoint takes over, and a return to `default` indexes the cached fallback text again. Under `fail` this has a cost: a route that stays broken decodes those windows (and fails those recordings) again on every run, and `dir2mcp doctor` counts the transcripts that hold such windows. A retry that cannot run because of the host (the audio cannot be extracted, staged or cut, or the decode schedule no longer matches the cached record, beyond a 1 second difference in length) is not a route failure. Under `default` the cached fallback text stays indexed, `route_fallback_at` moves to the time of the attempt so it waits one interval, and `route_fallback_skip_reason` records why as a short class (`audio_extract_failed`, `no_audio_track`, `stage_failed`, `probe_failed`, `cut_failed`, `schedule_mismatch`; the full error goes to the log); `doctor` counts these. Under `fail` the fallback text may not be served, so the recording or window is treated as when the route fails. A cancelled run changes nothing. After a producer change, a window whose route and new default profile both fail has no valid text left: it is recorded as dropped and retried on its route when due. A `route_fallback_at` more than 5 minutes in the future is treated as due. A fallback transcript whose `route_fallback_by` is absent or names another default profile is decoded again on the next run under both policies. A transcript with no fallback record is never decoded again for this reason, so a change of policy re-derives only fallback transcripts. To retry every fallback transcript now, run `DIR2MCP_MEDIA_STT_ROUTE_RETRY_AFTER=0 dir2mcp reindex`. A pinned corpus keeps the failed recording: the pin asserts the route. A `language_providers` key must be a BCP-47 language tag (`fa`, `pt-BR`): a primary subtag of 2 to 8 letters, so `fa_IR` or `f` is `CONFIG_INVALID`. `dir2mcp doctor` lists the resolved table as `stt_routes`: the identifier, each language's candidates with the model each binds and whether `require_validation` keeps it eligible, the `on_route_error` policy and `route_retry_after`, and how many transcripts hold a route-fallback result with the time the next one is due ("due on the next run" when one has no time or names another default profile, the interval is `0`, or the policy is `fail`; "no route-fallback transcripts" when there are none); a language whose candidates are all ineligible is a warning naming the default profile that decodes it. Example:
+- **A checkpoint per language, chosen before the recording is decoded.** A local whisper server selects its checkpoint by the `model` field of the request, so a per-language fine-tune is one `kind: whisper` profile per checkpoint (`stt_model` names it) and one `language_providers` entry per language; the default profile decodes every other language. Under the default `language_scope: item` the route needs the recording's language before transcription, which `media.stt.language_identifier` now gives it (spec 8.2.4): the identifier hears a centred probe of at most `language_probe_sec`, its answer selects the first eligible candidate for that language, and an answer that is empty, below the confidence floor, or an error leaves the recording on the default profile exactly as before. The transcript records `language_identifier`, `language_scope`, `language_routes` and, when the identifier answered, the language it heard (`language_source: detected`) and `route`, the profile that decoded; `provider`/`model` keep naming the default profile, and `language_routes` carries the model each route binds. **The transcript names the engine that decoded it** (spec 8.2.4, 0.115.0): `decoded_by` is the `<profile>|<model>` of the STT profile that decoded the whole transcript, for example `gigaam|gigaam-v3` for a Russian recording routed to a `gigaam` profile while `provider`/`model` say `whisper`/`large-v3`. Every machine transcript (`source: stt`) records it when one profile decoded all of it: the default profile, a route, a pinned route, or the default profile after a fallback (then it equals `route_fallback_by`). Under `language_scope: window` it is recorded only when every `coverage.languages` range names the same profile (a refused range does not count); when the ranges name different profiles it is absent and each range's `route` names its engine. A sidecar and a translation record none, and a profile with no `stt_model` records none, because the model is not known. It is not part of the derivation identity, so an upgrade decodes nothing again: a transcript indexed before it keeps working, and a reader names its engine from `route` and `language_routes`, else from `provider`/`model`. The `dir2mcp up` Speech coverage section and the `doctor` `transcript_coverage` check name the engine this way. `media.stt.on_route_error` (`fail|default`, default `fail`) says what a failing checkpoint does: `fail` keeps the failed window or recording; `default` decodes the same audio once more on the default profile and records the failed candidate (`route_fallback_from` on the transcript, `fallback_from` on the window's `coverage.languages` entry), never silently. A fallback transcript is provisional (spec 8.2.4, 0.82.0): it holds text from a model you did not choose for that language, so it is decoded again on its route. It records `route_fallback_at` (when the fallback text was decoded or last retried, RFC 3339 UTC) and `route_fallback_by` (the `<profile>|<model>` of the default profile that decoded it), and the transcript cache keeps both. Under `default` a fallback transcript is retried once it is older than `media.stt.route_retry_after` (a duration, default `24h`; `0` retries on every run; a negative value or one that is not a duration is `CONFIG_INVALID`; env `DIR2MCP_MEDIA_STT_ROUTE_RETRY_AFTER`). A retry decodes the recording once on its route (under `window` scope only the windows that fell back, spliced into the cached transcript in place; under `item` scope on the route for the recorded language, without asking the identifier again). When the route works, its text replaces the fallback text and the record goes. When it fails again, the cached fallback text stays, `route_fallback_at` moves to the retry time, and the default profile is not asked again. Under `fail` a cached fallback transcript is decoded again on every run: when the route still fails, the recording fails (`TRANSCRIBE_FAILED`) or the window becomes a failed window, and the fallback text leaves the index. The cache keeps that text, and a dropped window is recorded on the transcript (`route_fallback_dropped`), so the recording is decoded again on the next run: a repaired checkpoint takes over, and a return to `default` indexes the cached fallback text again. Under `fail` this has a cost: a route that stays broken decodes those windows (and fails those recordings) again on every run, and `dir2mcp doctor` counts the transcripts that hold such windows. A retry that cannot run because of the host (the audio cannot be extracted, staged or cut, or the decode schedule no longer matches the cached record, beyond a 1 second difference in length) is not a route failure. Under `default` the cached fallback text stays indexed, `route_fallback_at` moves to the time of the attempt so it waits one interval, and `route_fallback_skip_reason` records why as a short class (`audio_extract_failed`, `no_audio_track`, `stage_failed`, `probe_failed`, `cut_failed`, `schedule_mismatch`; the full error goes to the log); `doctor` counts these. Under `fail` the fallback text may not be served, so the recording or window is treated as when the route fails. A cancelled run changes nothing. After a producer change, a window whose route and new default profile both fail has no valid text left: it is recorded as dropped and retried on its route when due. A `route_fallback_at` more than 5 minutes in the future is treated as due. A fallback transcript whose `route_fallback_by` is absent or names another default profile is decoded again on the next run under both policies. A transcript with no fallback record is never decoded again for this reason, so a change of policy re-derives only fallback transcripts. To retry every fallback transcript now, run `DIR2MCP_MEDIA_STT_ROUTE_RETRY_AFTER=0 dir2mcp reindex`. A pinned corpus keeps the failed recording: the pin asserts the route. A `language_providers` key must be a BCP-47 language tag (`fa`, `pt-BR`): a primary subtag of 2 to 8 letters, so `fa_IR` or `f` is `CONFIG_INVALID`. `dir2mcp doctor` lists the resolved table as `stt_routes`: the identifier, each language's candidates with the model each binds and whether `require_validation` keeps it eligible, the `on_route_error` policy and `route_retry_after`, and how many transcripts hold a route-fallback result with the time the next one is due ("due on the next run" when one has no time or names another default profile, the interval is `0`, or the policy is `fail`; "no route-fallback transcripts" when there are none); a language whose candidates are all ineligible is a warning naming the default profile that decodes it. Example:
 
   ```yaml
   # The default checkpoint: the built-in `whisper` profile, overridden below.
@@ -1726,6 +1760,88 @@ stt_provider: whisper
       # The checkpoint decodes a fallback transcript again after a day.
       route_retry_after: 24h
   ```
+
+### Reasoning models: thinking effort and answer budget
+
+A reasoning model (a "thinking" model) can write reasoning before its answer.
+Behind an OpenAI-compatible endpoint, those reasoning tokens count against the
+cap of the completion. When the reasoning uses the whole cap, the answer is
+empty. A step with a short cap then fails on every call: HyDE writes its
+hypothetical answer in 256 tokens and falls back to the raw query. A long
+`ask` answer can also come back empty, and `ask` then prints its extractive
+fallback.
+
+Three optional keys on a `kind: openai` profile control this (SPEC §8.1.11):
+
+| Key | Default | Effect |
+|---|---|---|
+| `chat_reasoning_effort` | unset | dir2mcp sends this value as `reasoning_effort` on every chat completion of the profile. Unset: dir2mcp does not send the field. |
+| `chat_max_tokens` | `4096` | The budget of a completion that has no cap of its own (for example the `ask` answer). |
+| `chat_reasoning_tokens` | `0` | An allowance for the reasoning. dir2mcp adds it to the cap of every chat completion of the profile. |
+
+First find the effort values that your server accepts. Servers accept
+different values, and dir2mcp sends the value as you write it. When a value
+turns the reasoning off (often `none`), set it. The caps then work as before:
+
+```yaml
+providers:
+  thinker:                        # an OpenAI-compatible endpoint
+    kind: openai
+    base_url: http://127.0.0.1:8000/v1
+    chat_model: my-reasoning-model
+    chat_reasoning_effort: none
+model:
+  chat:
+    provider: thinker
+```
+
+When the server can only reduce the reasoning (for example `low`), set that
+effort and an allowance. With `chat_reasoning_tokens: 4096`, the HyDE cap is
+4352 and the `ask` cap is 8192:
+
+```yaml
+providers:
+  thinker:
+    kind: openai
+    base_url: http://127.0.0.1:8000/v1
+    chat_model: my-reasoning-model
+    chat_reasoning_effort: low
+    chat_reasoning_tokens: 4096
+model:
+  chat:
+    provider: thinker
+```
+
+- **Scope.** The keys apply to every chat completion of the profile: the `ask`
+  answer, HyDE, contextual retrieval, summaries, translation, and the synopsis
+  when `model.synopsis.provider` names the profile. They do not apply to
+  `vision`. They have no environment variable and no flag.
+- **No key, no change.** With none of the keys set, a request is the same as in
+  earlier versions.
+- **Set the allowance only for a model that reasons.** On another model, the
+  allowance lets an answer run past the cap of its step.
+- **A server that refuses the field or the value.** When the server answers
+  HTTP 400 and names `reasoning_effort`, dir2mcp sends the request again
+  without the field. It does not send that value to that endpoint and model
+  again until the process restarts, and it logs one warning that names the
+  profile and the value. Another value on the same endpoint and model is still
+  sent. A 400 that does not name the field stays an error: change the value.
+- **A budget that ran out.** When the cap runs out before any answer text, the
+  error names the cap that dir2mcp sent and the two keys to change. It never
+  shows the reasoning text.
+- **Validation.** Each of these is `CONFIG_INVALID`, and the message names the
+  profile and the key: a key on a profile whose kind is not `openai`; an empty
+  effort; an effort that is not 1 to 32 characters from `A`-`Z`, `a`-`z`,
+  `0`-`9`, `_` and `-`; a `chat_max_tokens` or a `chat_reasoning_tokens`
+  that is not a YAML integer (`1.5`, `"4096"`, a list); a `chat_max_tokens`
+  less than 1; a negative `chat_reasoning_tokens`. An integer effort (`50`) is
+  the same as `"50"`.
+- **Re-embedding.** `chat_reasoning_effort` changes the text that the model
+  writes, and `chat_reasoning_tokens` changes the cap that dir2mcp sends. When
+  contextual retrieval uses the profile, a new effort or a new allowance
+  changes the embed identity and the corpus re-embeds. A new effort or a new
+  allowance also asks for each synopsis again. Setting neither key changes no
+  identity. `chat_max_tokens` never causes a re-embed.
 
 ### Late chunking with a self-hosted TEI server (`kind: tei`)
 
@@ -1821,7 +1937,7 @@ model:
 - `augment`/`replace` require `provider: gemini` with `text_model` and `code_model` both `gemini-embedding-2` (validated at startup; otherwise `CONFIG_INVALID`), and the mode is reindex-bound (§8.1.4). `off` (default) is fully behavior-preserving. The mode is **YAML-only** (`model.embed.multimodal`); there is no environment-variable override, since it is a deploy-time, reindex-bound choice.
 - **Retrieval & citations.** Media hits surface in `search`/`ask` results with their `modality` and `media_ref`. To avoid double-counting, a coarse page-image candidate is dropped when a text/region candidate survives for the same `(rel_path, page)`. `ask` grounds on available text (an `augment` hit's OCR/transcript); a `replace`-mode media-only hit is cited without quoted context. `open_file` on a media-only chunk returns the non-retryable `MEDIA_NO_TEXT` (never raw bytes), distinct from the retryable `OCR_NOT_READY` when text is merely pending.
 
-See [Design 0003](https://github.com/dirstral/dirstral-spec/blob/main/docs/design/0003-multimodal-embeddings.md).
+See [Design 0003](https://github.com/elsefind/elsefind-spec/blob/main/docs/design/0003-multimodal-embeddings.md).
 
 ### Server identity
 
@@ -1940,6 +2056,7 @@ An optional **recency time-decay** boosts newer content for dated corpora (news,
 
 - **Default off**: behavior is unchanged unless you enable it. Enabling it adds one generation call per search to produce the hypothetical answer.
 - **Graceful degradation**: a generation failure (or no configured generator) falls back to the raw query — HyDE is an optimization, never a hard dependency.
+- **Reasoning models**: HyDE caps its hypothetical answer at 256 tokens. A reasoning model can spend all of them on reasoning. Set the effort or a reasoning allowance on the chat profile: see [Reasoning models: thinking effort and answer budget](#reasoning-models-thinking-effort-and-answer-budget).
 - **Modes**:
   - `fuse` (default): RRF-fuses the hypothetical-document hits with the raw-query hits.
   - `replace`: retrieves with the hypothetical-document embedding alone.
@@ -2019,3 +2136,79 @@ make build-elevenlabs-bridge
 
 If your `dir2mcp` server already uses `--auth none`, you can omit `MCP_TOKEN`
 and `STATE_DIR`.
+
+## Search shares v1
+
+The optional share endpoint gives each named consumer access to excerpts of
+explicitly approved assets. It only supports the `dirstral_search_share` tool.
+The ordinary MCP server still has its own credential and complete tool set.
+
+Set `DIR2MCP_SHARES_FILE` to an absolute JSON file outside the corpus. Set
+distinct, random bearer credentials (at least 16 printable non-space ASCII
+characters) in the named environment variables on the server. Keep these out
+of the JSON, your source tree and shell history. Use a protected state
+directory. For example, with `PRODUCER_TOKEN` provided by your secret manager:
+
+```json
+{
+  "publisher": "wire",
+  "shares": [{
+    "id": "public",
+    "revision": "v1",
+    "path_prefix": "shared/",
+    "assets": {
+      "shared/bulletin.txt": {
+        "id": "bulletin",
+        "title": "Winter construction pause",
+        "owner": "North Sea Wire",
+        "license": "Editorial review"
+      }
+    },
+    "consumers": [{
+      "id": "producer",
+      "scopes": ["search"],
+      "token_env": "PRODUCER_TOKEN",
+      "expires_at": "2030-01-01T00:00:00Z",
+      "per_minute": 15,
+      "monthly": 500,
+      "monthly_chars": 60000
+    }]
+  }]
+}
+```
+
+```sh
+export DIR2MCP_SHARES_FILE=/etc/dir2mcp/shares.json
+dir2mcp share check
+dir2mcp up
+dir2mcp share usage
+```
+
+The share URL on the server is `/shares/public/mcp` for this example. Use
+HTTPS for remote access. Restrict the partner-facing proxy to the share
+endpoint. This profile requires ordinary server authentication and x402 off.
+A search grant allows no file browsing, raw tool access or clip download.
+
+Only exact relative paths under the declared prefix are eligible. Each match
+returns up to 480 Unicode characters plus approved metadata and source
+coordinates. Review all representations of an asset before granting access,
+including transcripts and annotations. Paths describe live files. Replacing
+a file at an allowed path can publish new material. Advance the revision
+when content or licensing changes. The owner and license are descriptive.
+
+Replace the JSON atomically to withdraw a consumer or asset. For example,
+set `consumers` to an empty array, then rename the replacement over the old
+policy. The server rechecks the grant before returning search results.
+Already released excerpts cannot be recalled. To rotate credentials without
+a restart, provision a second environment variable at startup and change
+the grant to reference it. Otherwise restart with a new environment.
+
+Use the same global root and state flags for `share usage` as for `up`.
+The private `share-usage.sqlite` ledger records successful searches, results
+and disclosed snippet characters per publisher, share, consumer and UTC
+month, with a separate fixed UTC minute counter. Quotas survive restarts.
+Repeated excerpts count again. Exhaustion returns 429. Changing the share
+revision does not reset a budget. Keep a single authoritative ledger per
+publisher, including across deployments. Each selected archive sees the
+query and its configured model providers may process it. Use local models
+where the query or corpus must stay on the publisher's infrastructure.

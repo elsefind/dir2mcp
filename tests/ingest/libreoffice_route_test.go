@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/ingest"
+	"github.com/elsefind/dir2mcp/internal/ingest"
 )
 
 // TestExtractionCovered_LibreOffice checks the per-format routing of the

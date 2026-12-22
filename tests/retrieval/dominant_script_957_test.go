@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/retrieval"
+	"github.com/elsefind/dir2mcp/internal/retrieval"
 )
 
 // retrieval.ScriptReminderForQuestion is the unit behind the sentence appended

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/index/pgvectorindex"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index/pgvectorindex"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // TestBuildFilterPredicates_Empty verifies a zero filter yields no clauses and

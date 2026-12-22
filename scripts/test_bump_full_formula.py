@@ -21,29 +21,29 @@ _OLD_FORMULA = textwrap.dedent(
     """\
     class Dir2mcpFull < Formula
       desc "Deploy local directories as an MCP server with bundled Docling runtime"
-      homepage "https://github.com/dirstral/dir2mcp"
+      homepage "https://github.com/elsefind/dir2mcp"
       version "0.4.4"
       license "MIT"
       revision 1
 
       on_macos do
         if Hardware::CPU.intel?
-          url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_amd64.tar.gz"
+          url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_amd64.tar.gz"
           sha256 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         end
         if Hardware::CPU.arm?
-          url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
+          url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
           sha256 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         end
       end
 
       on_linux do
         if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-          url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_linux_amd64.tar.gz"
+          url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_linux_amd64.tar.gz"
           sha256 "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
         end
         if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-          url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_linux_arm64.tar.gz"
+          url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_linux_arm64.tar.gz"
           sha256 "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
         end
       end
@@ -80,7 +80,7 @@ class BumpFormulaTests(unittest.TestCase):
         out = bump_formula(_OLD_FORMULA, "0.5.0", _NEW_CHECKSUMS)
         # Hand-written install logic, license, homepage all survive.
         self.assertIn('license "MIT"', out)
-        self.assertIn('homepage "https://github.com/dirstral/dir2mcp"', out)
+        self.assertIn('homepage "https://github.com/elsefind/dir2mcp"', out)
         self.assertIn("def install_docling_runtime", out)
         self.assertIn('ENV["FOO"] = "bar"', out)
 
@@ -139,9 +139,9 @@ class BumpFormulaTests(unittest.TestCase):
         formula = textwrap.dedent(
             """\
             class Dir2mcpFull < Formula
-              homepage "https://github.com/dirstral/dir2mcp"
+              homepage "https://github.com/elsefind/dir2mcp"
               revision 2
-              url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
+              url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
               sha256 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             end
             """
@@ -163,10 +163,10 @@ class BumpFormulaTests(unittest.TestCase):
         formula = textwrap.dedent(
             """\
             class Dir2mcpFull < Formula
-              homepage "https://github.com/dirstral/dir2mcp"
+              homepage "https://github.com/elsefind/dir2mcp"
               revision 3
               # Pinned for parity with dir2mcp_0.5.0_darwin_arm64.tar.gz.
-              url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
+              url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
               sha256 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             end
             """
@@ -197,9 +197,9 @@ class BumpFormulaTests(unittest.TestCase):
         formula = textwrap.dedent(
             """\
             class Dir2mcpFull < Formula
-              homepage "https://github.com/dirstral/dir2mcp"
+              homepage "https://github.com/elsefind/dir2mcp"
               version "0.4.4"
-              url "https://github.com/dirstral/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
+              url "https://github.com/elsefind/dir2mcp/releases/download/v0.4.4/dir2mcp_0.4.4_darwin_arm64.tar.gz"
               sha256 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               # A wholly unrelated url that happens to live in this file.
               # Must NOT be rewritten.

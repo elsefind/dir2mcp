@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/elevenlabsbridge"
-	"github.com/dirstral/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/elevenlabsbridge"
+	"github.com/elsefind/dir2mcp/internal/protocol"
 )
 
 // oversizedFiller is the padding byte that an oversized upstream body repeats.

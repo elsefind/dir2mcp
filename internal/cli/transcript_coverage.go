@@ -6,8 +6,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // transcriptCoverage is the SPEC §7.7 honest-coverage verdict for SPEECH: how
@@ -67,8 +67,9 @@ func computeTranscriptCoverage(ctx context.Context, counter partialTranscriptCou
 func transcriptCoverageRemedy(_ config.Config, summary model.TranscriptCoverageSummary) string {
 	var b strings.Builder
 	if len(summary.Providers) > 0 {
-		// Named, not guessed: the record holds provider and model, never the
-		// endpoint that served a given window.
+		// Named, not guessed: the record holds the profile and model that
+		// decoded the text (SPEC §8.2.4 decoded_by, else the reader fallback
+		// order), never the endpoint that served a given window.
 		fmt.Fprintf(&b, "Decoded by %s. ", strings.Join(summary.Providers, ", "))
 	}
 	b.WriteString("Check that provider's endpoint, then run `dir2mcp reindex --redecode-partial-transcripts`. ")

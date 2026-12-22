@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/avutil"
 )
 
 var classifyBaseNames = map[string]string{

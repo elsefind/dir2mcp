@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // TestCorePath_ForegroundUpAskDown drives the core user path against a real

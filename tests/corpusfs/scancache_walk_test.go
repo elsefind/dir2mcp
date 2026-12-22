@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/corpusfs"
+	"github.com/elsefind/dir2mcp/internal/corpusfs"
 )
 
 // fakeScanCache is an in-memory corpusfs.ScanCache used to observe the LocalFS

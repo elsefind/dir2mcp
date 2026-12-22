@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/langdetect"
+	"github.com/elsefind/dir2mcp/internal/langdetect"
 )
 
 // Clear, monolingual sentences long enough for trigram detection.

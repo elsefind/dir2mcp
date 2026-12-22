@@ -3,7 +3,7 @@ package retrieval
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // The refill loop of #686 re-queries the index, so its stop rule must be exact:

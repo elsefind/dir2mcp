@@ -24,7 +24,7 @@ You need Go (the version in `go.mod`), `golangci-lint`, `gocyclo` v0.6.0 and
 Python 3 for the annotator suite.
 
 ```bash
-git clone --recurse-submodules https://github.com/dirstral/dir2mcp.git
+git clone --recurse-submodules https://github.com/elsefind/dir2mcp.git
 cd dir2mcp
 make build
 ```
@@ -48,6 +48,7 @@ make fmt     # format the tree in place (the gate only reports, it never rewrite
 make cyclo                    # the gocyclo -over 15 gate that CI runs (gocyclo v0.6.0)
 make lint                     # golangci-lint; part of make check
 make benchmark                # the large-corpus retrieval benchmark
+go test -run '^$' -bench BenchmarkBM25TopSpans ./tests/store  # SQLite search over 100,000 chunks
 make bench-e2e                # the end-to-end answer and citation benchmark (bench/README.md)
 make build-elevenlabs-bridge  # the ElevenLabs bridge wrapper binary
 make demo                     # record assets/demo.gif again (needs vhs and a local Ollama)
@@ -55,9 +56,10 @@ make demo                     # record assets/demo.gif again (needs vhs and a lo
 
 ## Release and API notes
 
+- To make a release, follow [docs/releasing.md](docs/releasing.md).
 - A pushed `v*` tag runs `.github/workflows/release.yml`, which publishes the
   release with GoReleaser. The Homebrew formula update needs
-  `HOMEBREW_TAP_GITHUB_TOKEN` with write access to `dirstral/homebrew-tap`.
+  `HOMEBREW_TAP_GITHUB_TOKEN` with write access to `elsefind/homebrew-tap`.
 - `retrieval.NewEngine` takes a context as its first parameter:
   `retrieval.NewEngine(ctx, stateDir, rootDir, cfg)`.
 - `Engine.Ask` has a context-aware variant, `AskWithContext`. The original
@@ -66,7 +68,7 @@ make demo                     # record assets/demo.gif again (needs vhs and a lo
 ## Behaviour changes are spec-first
 
 The contract for tools, errors and defaults lives in
-[dirstral-spec](https://github.com/dirstral/dirstral-spec), vendored at
+[elsefind-spec](https://github.com/elsefind/elsefind-spec), vendored at
 `dirstral-spec/`. A change to observable behaviour lands there first. The
 dir2mcp pull request then moves the submodule to the merged spec commit. A bug
 fix that makes the code match the spec needs no spec change.

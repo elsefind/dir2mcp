@@ -3,12 +3,12 @@ package tests
 import (
 	"testing"
 
-	"github.com/dirstral/dir2mcp/internal/cohere"
-	"github.com/dirstral/dir2mcp/internal/gemini"
-	"github.com/dirstral/dir2mcp/internal/omniembed"
-	"github.com/dirstral/dir2mcp/internal/openai"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/cohere"
+	"github.com/elsefind/dir2mcp/internal/gemini"
+	"github.com/elsefind/dir2mcp/internal/omniembed"
+	"github.com/elsefind/dir2mcp/internal/openai"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
 )
 
 // TestEffectiveEmbedModels_EmptyProfileResolvesKindDefault pins issue #440 F2:

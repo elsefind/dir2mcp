@@ -11,9 +11,9 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/dirstral/dir2mcp/internal/index"
-	"github.com/dirstral/dir2mcp/internal/latechunk"
-	"github.com/dirstral/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/index"
+	"github.com/elsefind/dir2mcp/internal/latechunk"
+	"github.com/elsefind/dir2mcp/internal/model"
 )
 
 // lcPlainEmbedder implements only model.Embedder (one pooled vector per input),

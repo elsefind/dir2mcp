@@ -1,6 +1,6 @@
 package ingest
 
-import "github.com/dirstral/dir2mcp/internal/model"
+import "github.com/elsefind/dir2mcp/internal/model"
 
 // observeDocumentTransition records one documents.status write against
 // model.DocumentLifecycle. It only logs a write the table does not list; it

@@ -11,14 +11,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/avutil"
-	"github.com/dirstral/dir2mcp/internal/captions"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/provider"
-	"github.com/dirstral/dir2mcp/internal/providerfactory"
-	"github.com/dirstral/dir2mcp/internal/secretmatch"
-	"github.com/dirstral/dir2mcp/internal/shots"
-	"github.com/dirstral/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/internal/avutil"
+	"github.com/elsefind/dir2mcp/internal/captions"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/provider"
+	"github.com/elsefind/dir2mcp/internal/providerfactory"
+	"github.com/elsefind/dir2mcp/internal/secretmatch"
+	"github.com/elsefind/dir2mcp/internal/shots"
+	"github.com/elsefind/dir2mcp/internal/store"
 )
 
 // manifestErrCaptionsFailed (SPEC §14.4) records a failed shot caption on the
@@ -163,6 +163,9 @@ type captionRun struct {
 	prompt    string
 	height    int
 	maxImages int
+	// maxTokens is the per-call cap of each request (SPEC §8.11.3); zero
+	// when the key is unset.
+	maxTokens int
 	gapMS     int
 	secrets   *secretmatch.Matcher
 	frame     func(ctx context.Context, path string, atMS, height int) ([]byte, error)
@@ -180,7 +183,14 @@ func (s *Service) newCaptionRun(st captionStore, gen model.VisionGenerator, prof
 	prompt := captions.EffectivePrompt(s.cfg.CaptionsPrompt)
 	height := max(s.cfg.CaptionsImageHeight, 1)
 	maxImages := min(max(s.cfg.CaptionsMaxImages, 1), model.MaxVisionImages)
-	identity := captions.NewIdentity(profile, prompt, height, maxImages, s.cfg.ShotsMaxKeyframeGapS)
+	// The cap of SPEC §8.11.3: zero when the key is unset, so each adapter
+	// sends the request of earlier versions; a set value is sent for every
+	// kind.
+	maxTokens := 0
+	if s.cfg.CaptionsMaxOutputTokens != nil {
+		maxTokens = *s.cfg.CaptionsMaxOutputTokens
+	}
+	identity := captions.NewIdentity(profile, prompt, height, maxImages, s.cfg.ShotsMaxKeyframeGapS, maxTokens)
 	frame := s.CaptionFrameFunc
 	if frame == nil {
 		frame = avutil.ExtractFrameJPEG
@@ -188,7 +198,7 @@ func (s *Service) newCaptionRun(st captionStore, gen model.VisionGenerator, prof
 	return &captionRun{
 		svc: s, st: st, gen: gen, profile: profile,
 		identity: identity, idHash: identity.Hash(),
-		prompt: prompt, height: height, maxImages: maxImages,
+		prompt: prompt, height: height, maxImages: maxImages, maxTokens: maxTokens,
 		gapMS:   int(math.Round(s.cfg.ShotsMaxKeyframeGapS * 1000)),
 		secrets: secrets, frame: frame,
 	}, nil
@@ -328,7 +338,12 @@ func (r *captionRun) captionShot(ctx context.Context, absPath string, sh shots.S
 	if ctx.Err() != nil || r.isStopped() {
 		return "", errCaptionsStopped
 	}
-	answer, err := r.gen.GenerateWithImages(ctx, r.prompt, images)
+	answer, err := r.gen.GenerateWithImagesMaxTokens(ctx, r.prompt, images, r.maxTokens)
+	if errors.Is(err, model.ErrVisionAnswerCut) {
+		// A cut answer is a failure of the shot, never a caption (SPEC
+		// §8.11.3): nothing is stored, and the next scan asks again.
+		return "", fmt.Errorf("vision request: %w; raise media.captions.max_output_tokens (SPEC §8.11.3)", err)
+	}
 	if err != nil {
 		return "", fmt.Errorf("vision request: %w", err)
 	}
@@ -417,9 +432,12 @@ type captionMeta struct {
 	ImageHeight     int     `json:"image_height"`
 	MaxImages       int     `json:"max_images"`
 	MaxKeyframeGapS float64 `json:"max_keyframe_gap_s"`
-	ContentHash     string  `json:"content_hash"`
-	Shots           int     `json:"shots"`
-	Captioned       int     `json:"captioned"`
+	// MaxOutputTokens is the cap of the identity, only when the key is set
+	// (SPEC §5.2).
+	MaxOutputTokens int    `json:"max_output_tokens,omitempty"`
+	ContentHash     string `json:"content_hash"`
+	Shots           int    `json:"shots"`
+	Captioned       int    `json:"captioned"`
 }
 
 // writeCaptionRepresentation builds the caption representation of a video
@@ -443,6 +461,7 @@ func (s *Service) writeCaptionRepresentation(ctx context.Context, r *captionRun,
 		ImageHeight:     r.identity.ImageHeight,
 		MaxImages:       r.identity.MaxImages,
 		MaxKeyframeGapS: r.identity.MaxKeyframeGapS,
+		MaxOutputTokens: r.identity.MaxOutputTokens,
 		ContentHash:     state.ContentHash,
 		Shots:           len(list),
 		Captioned:       len(segments),
@@ -465,20 +484,7 @@ func (s *Service) writeCaptionRepresentation(ctx context.Context, r *captionRun,
 		MetaJSON:    string(meta),
 		CreatedUnix: time.Now().Unix(),
 	}
-	// The representation and its chunks are written in one transaction, so a
-	// change of identity replaces the captions of a video in one step.
-	err = s.repGen.store.WithTx(ctx, func(tx model.RepresentationStore) error {
-		repID, upsertErr := tx.UpsertRepresentation(ctx, rep)
-		if upsertErr != nil {
-			return fmt.Errorf("upsert caption representation: %w", upsertErr)
-		}
-		return s.repGen.upsertChunksForRepresentationWithStore(ctx, tx, repID, "text", segments, quarantineDecision{})
-	})
-	if err != nil {
-		return err
-	}
-	s.addRepresentations(1)
-	return nil
+	return s.publishVisualOutput(ctx, state, rep, segments)
 }
 
 // captionSegments builds one chunk segment for each shot whose answer gives a

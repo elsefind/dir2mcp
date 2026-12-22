@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dirstral/dir2mcp/internal/config"
-	"github.com/dirstral/dir2mcp/internal/mcp"
-	"github.com/dirstral/dir2mcp/internal/model"
-	"github.com/dirstral/dir2mcp/internal/protocol"
-	"github.com/dirstral/dir2mcp/internal/store"
-	"github.com/dirstral/dir2mcp/tests/testutil"
+	"github.com/elsefind/dir2mcp/internal/config"
+	"github.com/elsefind/dir2mcp/internal/mcp"
+	"github.com/elsefind/dir2mcp/internal/model"
+	"github.com/elsefind/dir2mcp/internal/protocol"
+	"github.com/elsefind/dir2mcp/internal/store"
+	"github.com/elsefind/dir2mcp/tests/testutil"
 )
 
 // clipBytes is the canned payload the stub extractor returns. It stands in for
@@ -203,7 +203,7 @@ func TestMediaContent_AudioClipReachesTheClient(t *testing.T) {
 // `video`-typed item cannot be produced at all. A conformant fix has to carry the
 // clip in a shape the SPEC does not yet name (an embedded resource with a blob).
 // dir2mcp is spec-first, so a dirstral-spec PR must define that shape and merge
-// before the code lands. dirstral/dirstral-spec#60 tracks that decision. Remove
+// before the code lands. elsefind/elsefind-spec#60 tracks that decision. Remove
 // this skip in the follow-up.
 //
 // Run it to see the failure:
