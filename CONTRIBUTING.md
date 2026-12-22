@@ -56,6 +56,7 @@ make demo                     # record assets/demo.gif again (needs vhs and a lo
 
 ## Release and API notes
 
+- To make a release, follow [docs/releasing.md](docs/releasing.md).
 - A pushed `v*` tag runs `.github/workflows/release.yml`, which publishes the
   release with GoReleaser. The Homebrew formula update needs
   `HOMEBREW_TAP_GITHUB_TOKEN` with write access to `elsefind/homebrew-tap`.
