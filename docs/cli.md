@@ -35,6 +35,15 @@ The [Elsefind CLI](https://github.com/elsefind/elsefind-cli) provides interactiv
 chat and federated search. Run `elsefind` with the new client or keep using
 `dirstral` with existing installations.
 
+With or without a daemon, `ask` prints line ranges (`L3-L9`), pages
+(`page:7`), time ranges in milliseconds (`time:63500-68800ms`), region
+page ranges (`region:2-3`) and whole-document references (`document`).
+A `?` means the location is unavailable. Use `--json ask` for the full
+span, including region coordinates. When a generator is unavailable,
+`answer_source` and `answer_source_reason` identify a retrieval-only
+response. The JSON also includes evidence and faithfulness verdicts when
+the retriever supplies them.
+
 ### Connect an MCP client
 
 Start the daemon first (`dir2mcp up`). Each client command reads the URL and the
