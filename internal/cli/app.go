@@ -659,7 +659,7 @@ func (a *App) printUsage() {
 	cmds := [][2]string{
 		{"up", "start the MCP server and begin indexing (daemonizes by default)"},
 		{"down", "stop the dir2mcp server running in this directory"},
-		{"status", "show server health and corpus stats"},
+		{"status", "show server health and corpus stats, or list --skipped files"},
 		{"ask", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
 		{"search", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
 		{"open-file", "legacy compatibility shim. Use the Elsefind CLI for interactive work."},
