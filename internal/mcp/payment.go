@@ -17,12 +17,32 @@ import (
 	"github.com/elsefind/dir2mcp/internal/x402"
 )
 
+// paymentOutcomeState is the payment state of an executed (nonce, request) pair.
+// Only paymentAwaitingSettle may reach the facilitator again. Every other state
+// is final, and an identical retry re-surfaces it.
+type paymentOutcomeState int
+
+const (
+	// paymentAwaitingSettle: the tool ran and the payment is not settled. A
+	// transient settle failure stays here, so a retry settles without a second
+	// execution.
+	paymentAwaitingSettle paymentOutcomeState = iota
+	// paymentNotCharged: the call failed or was cancelled. Nothing is settled.
+	paymentNotCharged
+	// paymentSettled: the facilitator settled the payment.
+	paymentSettled
+	// paymentSettleRefused: the facilitator refused the settlement. The adapter
+	// spec makes this outcome durable, so the pair never settles again (#1156).
+	paymentSettleRefused
+)
+
 type paymentExecutionOutcome struct {
-	StatusCode      int
-	Result          *toolCallResult
+	StatusCode int
+	Result     *toolCallResult
+	// RPCError is the error of a failed call, or the refusal that every retry
+	// re-surfaces in the state paymentSettleRefused.
 	RPCError        *rpcError
-	RequiresSettle  bool
-	Settled         bool
+	State           paymentOutcomeState
 	PaymentResponse string
 	UpdatedAt       time.Time
 	// ExpiresAt aligns the cached outcome's lifetime with its nonce ledger entry
@@ -183,14 +203,14 @@ func (s *Server) handleToolsCallRequest(ctx context.Context, w http.ResponseWrit
 
 	verifyResponse, err := s.x402Client.Verify(ctx, paymentSignature, s.x402Requirement)
 	if err != nil {
-		s.handlePaymentFailure(w, id, "verify", err, executionKey)
+		s.handlePaymentFailure(w, id, "verify", err)
 		return
 	}
 	// The facilitator returns HTTP 200 with {"isValid":false} for a rejected
 	// payment, which surfaces here as a nil Go error. Inspect the verdict and
 	// fail closed so an invalid payment never reaches the gated tool.
 	if !paymentVerdictTrue(verifyResponse, "isValid") {
-		s.rejectInvalidPayment(w, id, verifyResponse, executionKey)
+		s.rejectInvalidPayment(w, id, verifyResponse)
 		return
 	}
 	s.emitPaymentEvent("info", "payment_verified", safePaymentResponseFields(verifyResponse))
@@ -253,8 +273,7 @@ func (s *Server) executeAndSettlePaidToolCall(ctx context.Context, w http.Respon
 	}
 	if rpcErr != nil {
 		outcome.RPCError = cloneRPCError(rpcErr)
-		outcome.RequiresSettle = false
-		outcome.Settled = true
+		outcome.State = paymentNotCharged
 		s.setPaymentExecutionOutcome(pc.executionKey, outcome)
 		// The gated tool failed transport-side; no payment is captured, so the
 		// nonce is NOT consumed and the SAME (nonce, request) may be retried
@@ -271,8 +290,9 @@ func (s *Server) executeAndSettlePaidToolCall(ctx context.Context, w http.Respon
 		return
 	}
 	outcome.Result = &result
-	outcome.RequiresSettle = !result.IsError
-	outcome.Settled = result.IsError
+	if result.IsError {
+		outcome.State = paymentNotCharged
+	}
 	s.setPaymentExecutionOutcome(pc.executionKey, outcome)
 	if result.IsError {
 		// Tool-level error result: we do not settle, so no charge is captured and
@@ -284,50 +304,69 @@ func (s *Server) executeAndSettlePaidToolCall(ctx context.Context, w http.Respon
 		return
 	}
 
-	// Past this point the tool has run and produced a real result, so the
-	// payment is committed to. Leave the cancellable window BEFORE settling and
-	// settle on a context the client's cancellation cannot reach: an aborted
-	// settle leaves the facilitator's state unknown to us, and a later retry of
-	// the same (nonce, request) could then double settle, which is exactly what
-	// #657 forbids. A cancellation arriving now finds no entry and is a
-	// truthful no-op (issue #657, paid_inflight.go).
-	leaveWindow()
-	settleResponse, err := s.x402Client.Settle(context.WithoutCancel(ctx), pc.signature, s.x402Requirement)
-	if err != nil {
-		// Transient/other settle failure: the executed outcome stays cached and
-		// the reservation stays held so a retry of the same (nonce, request)
-		// re-drives settlement (and a cross-request replay stays blocked). The
-		// nonce is NOT consumed until settlement succeeds.
-		s.handlePaymentFailure(w, id, "settle", err, pc.executionKey)
-		return
+	s.settlePaidOutcome(ctx, w, id, pc, outcome, leaveWindow, false)
+}
+
+// settlePaidOutcome settles an executed call that is in paymentAwaitingSettle,
+// and answers the request. The first attempt and a retry that drives a pending
+// settlement both use it. The caller must hold the execution-key lock.
+func (s *Server) settlePaidOutcome(ctx context.Context, w http.ResponseWriter, id interface{}, pc paymentContext, outcome paymentExecutionOutcome, leaveWindow leaveCancelWindow, replay bool) {
+	// The tool has run and produced a real result, so the payment is committed
+	// to. Leave the cancellable window BEFORE settling and settle on a context
+	// the client's cancellation cannot reach: an aborted settle leaves the
+	// facilitator's state unknown to us, and a later retry of the same
+	// (nonce, request) could then double settle, which is exactly what #657
+	// forbids. A cancellation arriving now finds no entry and is a truthful
+	// no-op (issue #657, paid_inflight.go).
+	if leaveWindow != nil {
+		leaveWindow()
 	}
+	settleResponse, err := s.x402Client.Settle(context.WithoutCancel(ctx), pc.signature, s.x402Requirement)
 	// As with verify, the facilitator returns HTTP 200 with {"success":false}
 	// for a failed settlement (nil Go error). Do not mark the outcome settled
 	// or emit a PAYMENT-RESPONSE for an unsettled payment.
-	if !paymentVerdictTrue(settleResponse, "success") {
-		s.rejectFailedSettlement(w, id, settleResponse, pc.executionKey)
+	if err == nil && !paymentVerdictTrue(settleResponse, "success") {
+		err = s.failedSettlementError(settleResponse)
+	}
+	if err != nil {
+		facErr := asFacilitatorError("settle", err)
+		if facErr.Terminal {
+			// Record the refusal before the response, so an identical retry
+			// cannot settle again even if this client is gone. The nonce binding
+			// stays reserved until expiry, which blocks a different request.
+			refused := outcome
+			refused.State = paymentSettleRefused
+			refused.StatusCode = http.StatusPaymentRequired
+			refused.Result = nil // unpaid, and never served
+			refused.RPCError = &rpcError{
+				Code:    -32000,
+				Message: facErr.Message,
+				Data:    &rpcErrorData{Code: facErr.Code, Retryable: false},
+			}
+			s.finishPaymentOutcome(pc.executionKey, refused)
+		}
+		// Any other failure leaves the outcome pending and the reservation held,
+		// so a retry of the same (nonce, request) settles again and a
+		// cross-request replay stays blocked. The nonce is NOT consumed until
+		// settlement succeeds.
+		s.handlePaymentFailure(w, id, "settle", facErr)
 		return
 	}
 
 	// Settlement succeeded: durably consume the nonce before finalizing.
 	s.commitNonce(pc.nonce, pc.requestKey, pc.executionKey, pc.expiresAt)
 
-	// update the cached outcome; if the entry was pruned we need to
-	// reconstruct and persist the successful state before replaying it.
-	updated, found := s.markPaymentExecutionSettled(pc.executionKey, string(settleResponse))
-	if !found {
-		// use the local copy of outcome that still holds the original
-		// execution result, then mark it settled and persist it.
-		outcome.Settled = true
-		outcome.PaymentResponse = strings.TrimSpace(string(settleResponse))
-		outcome.UpdatedAt = time.Now().UTC()
-		s.setPaymentExecutionOutcome(pc.executionKey, outcome)
-		updated = outcome
-	}
-	s.replayPaymentExecutionOutcome(w, id, updated)
+	settled := outcome
+	settled.State = paymentSettled
+	settled.PaymentResponse = strings.TrimSpace(string(settleResponse))
+	s.replayPaymentExecutionOutcome(w, id, s.finishPaymentOutcome(pc.executionKey, settled))
 
-	s.emitPaymentEvent("info", "payment_settled", safePaymentResponseFields(settleResponse))
-	s.appendPaymentLog("payment_settled", safePaymentResponseFields(settleResponse))
+	fields := safePaymentResponseFields(settleResponse)
+	if replay {
+		fields["replay"] = true
+	}
+	s.emitPaymentEvent("info", "payment_settled", fields)
+	s.appendPaymentLog("payment_settled", fields)
 }
 
 // paymentContext bundles the derived per-request payment identifiers so they can
@@ -429,7 +468,7 @@ func paymentStringField(raw json.RawMessage, field string) string {
 // rejectInvalidPayment handles a facilitator verify that returned a non-true
 // verdict (isValid=false) without a transport error. It records the verdict and
 // responds with a PAYMENT_INVALID challenge instead of executing the tool.
-func (s *Server) rejectInvalidPayment(w http.ResponseWriter, id interface{}, verifyResponse json.RawMessage, executionKey string) {
+func (s *Server) rejectInvalidPayment(w http.ResponseWriter, id interface{}, verifyResponse json.RawMessage) {
 	fields := safePaymentResponseFields(verifyResponse)
 	s.emitPaymentEvent("info", "payment_invalid", fields)
 	s.appendPaymentLog("payment_invalid", fields)
@@ -443,14 +482,14 @@ func (s *Server) rejectInvalidPayment(w http.ResponseWriter, id interface{}, ver
 		Code:       x402.CodePaymentInvalid,
 		Message:    message,
 		Retryable:  false,
-	}, executionKey)
+	})
 }
 
-// rejectFailedSettlement handles a facilitator settle that returned a non-true
-// verdict (success=false) without a transport error. The gated tool has already
-// executed, but the payment did not settle, so the outcome is not marked
-// settled and no successful PAYMENT-RESPONSE is emitted.
-func (s *Server) rejectFailedSettlement(w http.ResponseWriter, id interface{}, settleResponse json.RawMessage, executionKey string) {
+// failedSettlementError records a facilitator settle that returned a non-true
+// verdict without a transport error, and returns it as an error. Only an
+// explicit success=false is a terminal refusal: a response without a verdict
+// leaves the settlement state unknown.
+func (s *Server) failedSettlementError(settleResponse json.RawMessage) *x402.FacilitatorError {
 	fields := safePaymentResponseFields(settleResponse)
 	s.emitPaymentEvent("error", "payment_settlement_failed", fields)
 	s.appendPaymentLog("payment_settlement_failed", fields)
@@ -458,39 +497,38 @@ func (s *Server) rejectFailedSettlement(w http.ResponseWriter, id interface{}, s
 	if reason := paymentStringField(settleResponse, "errorReason"); reason != "" {
 		message += ": " + reason
 	}
-	s.handlePaymentFailure(w, id, "settle", &x402.FacilitatorError{
+	return &x402.FacilitatorError{
 		Operation:  "settle",
 		StatusCode: http.StatusPaymentRequired,
 		Code:       x402.CodePaymentSettlementFailed,
 		Message:    message,
 		Retryable:  false,
-	}, executionKey)
+		Terminal:   x402.SettlementRefused(settleResponse),
+	}
 }
 
-func (s *Server) handlePaymentFailure(w http.ResponseWriter, id interface{}, operation string, err error, executionKey string) {
-	facErr, ok := err.(*x402.FacilitatorError)
-	if !ok {
-		code := x402.CodePaymentFacilitatorUnavailable
-		if operation == "settle" {
-			code = x402.CodePaymentSettlementUnavailable
-		}
-		facErr = &x402.FacilitatorError{
-			Operation:  operation,
-			StatusCode: http.StatusServiceUnavailable,
-			Code:       code,
-			Message:    "payment processing failed",
-			Retryable:  true,
-			Cause:      err,
-		}
+// asFacilitatorError returns err as a FacilitatorError. An error of any other
+// type says nothing about the payment, so it becomes a retryable outage.
+func asFacilitatorError(operation string, err error) *x402.FacilitatorError {
+	if facErr, ok := err.(*x402.FacilitatorError); ok {
+		return facErr
 	}
+	code := x402.CodePaymentFacilitatorUnavailable
 	if operation == "settle" {
-		if outcome, ok := s.getPaymentExecutionOutcome(executionKey); ok {
-			if !outcome.RequiresSettle || outcome.Settled {
-				s.replayPaymentExecutionOutcome(w, id, outcome)
-				return
-			}
-		}
+		code = x402.CodePaymentSettlementUnavailable
 	}
+	return &x402.FacilitatorError{
+		Operation:  operation,
+		StatusCode: http.StatusServiceUnavailable,
+		Code:       code,
+		Message:    "payment processing failed",
+		Retryable:  true,
+		Cause:      err,
+	}
+}
+
+func (s *Server) handlePaymentFailure(w http.ResponseWriter, id interface{}, operation string, err error) {
+	facErr := asFacilitatorError(operation, err)
 
 	statusCode := http.StatusServiceUnavailable
 	includeChallenge := false
@@ -533,56 +571,17 @@ func (s *Server) handlePaymentFailure(w http.ResponseWriter, id interface{}, ope
 }
 
 func (s *Server) replayCachedPaymentOutcomeIfAny(ctx context.Context, w http.ResponseWriter, id interface{}, pc paymentContext, leaveWindow leaveCancelWindow) bool {
-	executionKey := pc.executionKey
-	outcome, ok := s.getPaymentExecutionOutcome(executionKey)
+	outcome, ok := s.getPaymentExecutionOutcome(pc.executionKey)
 	if !ok {
 		return false
 	}
-	if !outcome.RequiresSettle || outcome.Settled {
+	if outcome.State != paymentAwaitingSettle {
 		s.replayPaymentExecutionOutcome(w, id, outcome)
 		return true
 	}
-
-	// Driving a PENDING settle to completion is settlement, so it gets the same
-	// protection as the first attempt: leave the cancellable window and settle
-	// on a context the client cannot reach. The tool already ran on the
-	// original request; aborting this retry would leave the facilitator's state
-	// unknown to us while the cached outcome stays retryable, so a later
-	// request could submit settlement again. That is the double settlement
-	// #657 forbids, reached by the retry path instead of the first one.
-	if leaveWindow != nil {
-		leaveWindow()
-	}
-	settleResponse, settleErr := s.x402Client.Settle(context.WithoutCancel(ctx), pc.signature, s.x402Requirement)
-	if settleErr != nil {
-		s.handlePaymentFailure(w, id, "settle", settleErr, executionKey)
-		return true
-	}
-	if !paymentVerdictTrue(settleResponse, "success") {
-		s.rejectFailedSettlement(w, id, settleResponse, executionKey)
-		return true
-	}
-	// Settlement of the previously-executed request succeeded on retry: durably
-	// consume the nonce (the first attempt held a reservation that never
-	// committed, or was rolled back and is re-consumed here).
-	s.commitNonce(pc.nonce, pc.requestKey, executionKey, pc.expiresAt)
-	// original outcome loaded above; keep a copy in case the cache entry
-	// is gone by the time we call markPaymentExecutionSettled.
-	orig := outcome
-	updated, found := s.markPaymentExecutionSettled(executionKey, string(settleResponse))
-	if !found {
-		orig.Settled = true
-		orig.PaymentResponse = strings.TrimSpace(string(settleResponse))
-		orig.UpdatedAt = time.Now().UTC()
-		s.setPaymentExecutionOutcome(executionKey, orig)
-		updated = orig
-	}
-	s.replayPaymentExecutionOutcome(w, id, updated)
-
-	fields := safePaymentResponseFields(settleResponse)
-	fields["replay"] = true
-	s.emitPaymentEvent("info", "payment_settled", fields)
-	s.appendPaymentLog("payment_settled", fields)
+	// The tool already ran on the original request, so only the settlement is
+	// left to do.
+	s.settlePaidOutcome(ctx, w, id, pc, outcome, leaveWindow, true)
 	return true
 }
 
@@ -670,30 +669,57 @@ func (s *Server) setPaymentExecutionOutcome(key string, outcome paymentExecution
 	}
 }
 
-func (s *Server) markPaymentExecutionSettled(key, paymentResponse string) (paymentExecutionOutcome, bool) {
-	// read and update shared state under lock; emit any warning afterwards.
-	var outcome paymentExecutionOutcome
-	var ok bool
+// finishPaymentOutcome moves a pending outcome to the final state in next, stores
+// it, and returns the outcome that is now recorded. It is the only transition out
+// of paymentAwaitingSettle. A final state never changes: if one is recorded
+// already, it stays and is returned. A pruned entry is stored again from next.
+func (s *Server) finishPaymentOutcome(key string, next paymentExecutionOutcome) paymentExecutionOutcome {
+	next.UpdatedAt = time.Now().UTC()
 
 	s.paymentMu.Lock()
-	outcome, ok = s.paymentOutcomes[key]
-	if ok {
-		outcome.Settled = true
-		outcome.PaymentResponse = strings.TrimSpace(paymentResponse)
-		outcome.UpdatedAt = time.Now().UTC()
-		s.paymentOutcomes[key] = outcome
-		s.persistPaymentOutcome(key, outcome)
+	current, found := s.paymentOutcomes[key]
+	if found && current.State != paymentAwaitingSettle {
+		s.paymentMu.Unlock()
+		return current
 	}
+	s.paymentOutcomes[key] = next
+	s.persistPaymentOutcome(key, next)
 	s.paymentMu.Unlock()
 
-	if !ok {
-		// nothing to settle; avoid creating a partial entry. emit warning after
-		// releasing the lock to avoid blocking other goroutines holding
-		// paymentMu.
+	if !found {
+		// Emit after releasing the lock, so other goroutines do not wait on it.
 		s.emitPaymentEvent("warning", "payment_outcome_missing", map[string]interface{}{"key": key})
-		return paymentExecutionOutcome{}, false
 	}
-	return outcome, true
+	return next
+}
+
+// The outcome table stores the state as its two original flags, so no schema
+// change is necessary. Earlier builds never wrote false/false, and they read it
+// as "do not settle", which is also correct for a refused settlement.
+func (st paymentOutcomeState) recordFlags() (requiresSettle, settled bool) {
+	switch st {
+	case paymentNotCharged:
+		return false, true
+	case paymentSettled:
+		return true, true
+	case paymentSettleRefused:
+		return false, false
+	default:
+		return true, false
+	}
+}
+
+func paymentOutcomeStateFromFlags(requiresSettle, settled bool) paymentOutcomeState {
+	switch {
+	case requiresSettle && settled:
+		return paymentSettled
+	case requiresSettle:
+		return paymentAwaitingSettle
+	case settled:
+		return paymentNotCharged
+	default:
+		return paymentSettleRefused
+	}
 }
 
 func paymentOutcomeToRecord(key string, outcome paymentExecutionOutcome) (storepkg.MCPPaymentOutcomeRecord, bool) {
@@ -723,13 +749,14 @@ func paymentOutcomeToRecord(key string, outcome paymentExecutionOutcome) (storep
 	if updatedAt.IsZero() {
 		updatedAt = time.Now().UTC()
 	}
+	requiresSettle, settled := outcome.State.recordFlags()
 	return storepkg.MCPPaymentOutcomeRecord{
 		ExecutionKey:    key,
 		StatusCode:      outcome.StatusCode,
 		ResultJSON:      resultJSON,
 		RPCErrorJSON:    rpcErrJSON,
-		RequiresSettle:  outcome.RequiresSettle,
-		Settled:         outcome.Settled,
+		RequiresSettle:  requiresSettle,
+		Settled:         settled,
 		PaymentResponse: strings.TrimSpace(outcome.PaymentResponse),
 		UpdatedAt:       updatedAt,
 		// Persist the nonce-aligned expiry too. Without it a restart restored the
@@ -748,8 +775,7 @@ func paymentOutcomeFromRecord(rec storepkg.MCPPaymentOutcomeRecord) (paymentExec
 	}
 	var outcome paymentExecutionOutcome
 	outcome.StatusCode = rec.StatusCode
-	outcome.RequiresSettle = rec.RequiresSettle
-	outcome.Settled = rec.Settled
+	outcome.State = paymentOutcomeStateFromFlags(rec.RequiresSettle, rec.Settled)
 	outcome.PaymentResponse = strings.TrimSpace(rec.PaymentResponse)
 	outcome.UpdatedAt = rec.UpdatedAt.UTC()
 	// A row written before the expires_unix column existed reads back as a zero
@@ -854,6 +880,12 @@ func cloneRPCError(err *rpcError) *rpcError {
 func (s *Server) replayPaymentExecutionOutcome(w http.ResponseWriter, id interface{}, outcome paymentExecutionOutcome) {
 	if strings.TrimSpace(outcome.PaymentResponse) != "" {
 		w.Header().Set(x402.HeaderPaymentResponse, outcome.PaymentResponse)
+	}
+	if outcome.State == paymentSettleRefused && outcome.RPCError != nil && outcome.RPCError.Data != nil {
+		// The same answer as the first refusal, with the challenge the client
+		// needs to pay again under a new nonce.
+		s.writePaymentChallenge(w, id, outcome.RPCError.Data.Code, outcome.RPCError.Message, outcome.RPCError.Data.Retryable)
+		return
 	}
 	if outcome.RPCError != nil {
 		writeResponse(w, outcome.StatusCode, rpcResponse{
