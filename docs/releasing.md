@@ -48,4 +48,7 @@ needs a live daemon + the corpus's provider credentials, so it is not part of
 
 The release workflow will build binaries for `darwin/linux × amd64/arm64` (tar.gz) and `windows × amd64/arm64` (zip), publish a GitHub release with checksums, and push the updated `dir2mcp` formula to `elsefind/homebrew-tap` automatically. For `dir2mcp-full` it only opens a pull request in `elsefind/homebrew-tap`: merge it to publish that formula. The Homebrew formula and the nix derivation take only the darwin/linux archives; Windows ships as release zips only.
 
-Requires `HOMEBREW_TAP_GITHUB_TOKEN` to be set as a repository secret (a PAT with `repo` scope on `elsefind/homebrew-tap`).
+The release needs two repository secrets. Each one is a PAT with `repo` scope on one repository:
+
+- `HOMEBREW_TAP_GITHUB_TOKEN`: `elsefind/homebrew-tap`
+- `NIX_USER_REPOSITORY_GITHUB_TOKEN`: `elsefind/nix-user-repository`
