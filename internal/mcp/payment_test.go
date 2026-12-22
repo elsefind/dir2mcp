@@ -255,3 +255,34 @@ func TestCloneRPCError_DeepCopy(t *testing.T) {
 		t.Errorf("clone data mutated; got %+v", clone.Data)
 	}
 }
+
+func TestPaymentOutcomeState_RecordRoundTrip(t *testing.T) {
+	for _, state := range []paymentOutcomeState{paymentAwaitingSettle, paymentNotCharged, paymentSettled, paymentSettleRefused} {
+		rec, ok := paymentOutcomeToRecord("k", paymentExecutionOutcome{State: state, UpdatedAt: time.Now().UTC()})
+		if !ok {
+			t.Fatalf("state %d: no record", state)
+		}
+		got, ok := paymentOutcomeFromRecord(rec)
+		if !ok || got.State != state {
+			t.Fatalf("state %d came back as %d (ok=%v)", state, got.State, ok)
+		}
+	}
+}
+
+// TestFinishPaymentOutcome_FinalStateNeverChanges guards the money rule: a late
+// or repeated transition cannot reopen or replace a final payment outcome.
+func TestFinishPaymentOutcome_FinalStateNeverChanges(t *testing.T) {
+	for _, final := range []paymentOutcomeState{paymentNotCharged, paymentSettled, paymentSettleRefused} {
+		s := &Server{paymentOutcomes: map[string]paymentExecutionOutcome{"k": {State: final}}}
+		for _, next := range []paymentOutcomeState{paymentNotCharged, paymentSettled, paymentSettleRefused} {
+			if got := s.finishPaymentOutcome("k", paymentExecutionOutcome{State: next}); got.State != final {
+				t.Fatalf("final state %d changed to %d", final, got.State)
+			}
+		}
+	}
+
+	s := &Server{paymentOutcomes: map[string]paymentExecutionOutcome{"k": {State: paymentAwaitingSettle}}}
+	if got := s.finishPaymentOutcome("k", paymentExecutionOutcome{State: paymentSettleRefused}); got.State != paymentSettleRefused {
+		t.Fatalf("pending outcome moved to %d, want refused", got.State)
+	}
+}

@@ -302,10 +302,15 @@ type FacilitatorError struct {
 	Operation  string
 	StatusCode int
 	Retryable  bool
-	Code       string
-	Message    string
-	Body       string
-	Cause      error
+	// Terminal is true only when the facilitator gave a final refusal of this
+	// payment. It is not the inverse of Retryable: a timeout or a facilitator
+	// configuration error is reported as not retryable, but it says nothing
+	// final about the payment, so the payment state must stay open (#1156).
+	Terminal bool
+	Code     string
+	Message  string
+	Body     string
+	Cause    error
 }
 
 func (e *FacilitatorError) Error() string {

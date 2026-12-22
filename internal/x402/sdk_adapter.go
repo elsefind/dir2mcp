@@ -9,10 +9,13 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/elsefind/dir2mcp/internal/netutil"
+	sdk "github.com/x402-foundation/x402/go"
 	sdkhttp "github.com/x402-foundation/x402/go/http"
 )
 
@@ -306,6 +309,7 @@ func mapSDKFacilitatorError(operation string, err error) error {
 			Code:      code,
 			Message:   err.Error(),
 			Retryable: false,
+			Terminal:  operation == "settle" && isSDKSettleRefusal(err),
 			Cause:     err,
 		}
 	}
@@ -317,6 +321,63 @@ func mapSDKFacilitatorError(operation string, err error) error {
 		Retryable: true,
 		Cause:     err,
 	}
+}
+
+// sdkStatusPattern finds the HTTP status that the SDK puts in a settle error: in
+// the text of a plain error, or in the ErrorMessage of a SettleError.
+var sdkStatusPattern = regexp.MustCompile(`^facilitator (?:settle failed \((\d{3})\)|returned (\d{3})$)`)
+
+// isSDKSettleRefusal reports whether a settle error is the facilitator's final
+// refusal of the payment. isSDKInvalidFailure cannot answer that: it matches
+// words in the error text, so a 502 that mentions "invalid" and an unreadable
+// 200 match too. The adapter spec makes a refusal durable and a 5xx retryable,
+// so any answer that is not clearly a refusal returns false (#1156).
+func isSDKSettleRefusal(err error) bool {
+	// A 200 answer that lacks a field the SDK requires. It is a refusal only if
+	// it says success=false. With success=true the funds can already be captured.
+	var malformed *sdkhttp.FacilitatorResponseError
+	if errors.As(err, &malformed) {
+		_, body, found := strings.Cut(malformed.Error(), "returned invalid data: ")
+		return found && SettlementRefused(json.RawMessage(body))
+	}
+
+	var settleErr *sdk.SettleError
+	if errors.As(err, &settleErr) {
+		switch status := sdkErrorStatus(settleErr.ErrorMessage); status {
+		case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound,
+			http.StatusRequestTimeout, http.StatusTooManyRequests:
+			// About the facilitator account, URL or load, not about the payment.
+			return false
+		default:
+			return status >= 400 && status < 500
+		}
+	}
+
+	// Without an error reason, only the statuses that refuse the content of the
+	// request are about the payment.
+	status := sdkErrorStatus(err.Error())
+	return status == http.StatusBadRequest || status == http.StatusUnprocessableEntity
+}
+
+func sdkErrorStatus(text string) int {
+	m := sdkStatusPattern.FindStringSubmatch(text)
+	if m == nil {
+		return 0
+	}
+	status, err := strconv.Atoi(m[1] + m[2])
+	if err != nil {
+		return 0
+	}
+	return status
+}
+
+// SettlementRefused reports whether a settle response body states success=false.
+// A body without a boolean verdict is not a refusal.
+func SettlementRefused(raw json.RawMessage) bool {
+	var verdict struct {
+		Success *bool `json:"success"`
+	}
+	return json.Unmarshal(raw, &verdict) == nil && verdict.Success != nil && !*verdict.Success
 }
 
 func facilitatorUnavailableCode(operation string) string {
